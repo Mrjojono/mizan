@@ -1,5 +1,6 @@
 import axios, {
   create,
+  isAxiosError,
   isCancel,
   AxiosRequestConfig,
   AxiosResponse,
@@ -37,6 +38,15 @@ let isRefreshing = false;
 // Once the session is determined dead (no refresh token / refresh failed),
 // stop retrying — prevents an infinite logout loop from background tasks.
 let sessionInvalidated = false;
+/** À appeler à chaque connexion : sans ça, une session expirée une fois ne se rafraîchit plus jamais. */
+export function markSessionValid() {
+  sessionInvalidated = false;
+}
+let onSessionLost = () => {};
+/** Prévenu quand le serveur refuse la session : l'app doit revenir à la connexion. */
+export function setSessionLostHandler(handler: () => void) {
+  onSessionLost = handler;
+}
 let failedQueue: Array<{
   resolve: (token: string) => void;
   reject: (err: any) => void;
@@ -86,14 +96,12 @@ api.interceptors.response.use(
         const refreshToken = await getRefreshToken();
 
         if (!refreshToken) {
-          console.log("Refresh: no refresh token available");
           throw new Error("No refresh token");
         }
 
         const res = await api.post("/auth/refresh", { refreshToken }, { _skipAuth: true } as any);
         const { accessToken, refreshToken: newRefreshToken } = res.data;
 
-        console.log("Refresh: token refreshed successfully");
         await setTokens(accessToken, newRefreshToken ?? refreshToken);
         sessionInvalidated = false;
         processQueue(null, accessToken);
@@ -101,11 +109,13 @@ api.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         return api(originalRequest);
       } catch (refreshError) {
-        console.log("Refresh: failed, logging out", refreshError);
-        sessionInvalidated = true;
         processQueue(refreshError, null);
-        const { clearAuth } = await import("@/services/storage");
-        await clearAuth();
+        // Pas de réponse du serveur : une coupure de réseau ne déconnecte personne.
+        const offline = isAxiosError(refreshError) && !refreshError.response;
+        if (!offline) {
+          sessionInvalidated = true;
+          onSessionLost();
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

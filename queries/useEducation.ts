@@ -49,7 +49,9 @@ export function useCompleteLesson() {
   const queryClient = useQueryClient();
   return useMutation<CompleteLessonResponse, Error, string>({
     mutationFn: (id) => completeLesson(id),
-    onSuccess: () => {
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: ["lesson", id] });
+      queryClient.invalidateQueries({ queryKey: ["recommended-lessons"] });
       queryClient.invalidateQueries({ queryKey: ["education-paths"] });
       queryClient.invalidateQueries({ queryKey: ["education-path"] });
     },
@@ -90,6 +92,8 @@ export function useSubmitQuiz() {
     }) => submitQuiz(params.id, params.answers),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["quiz-attempts"] });
+      queryClient.invalidateQueries({ queryKey: ["education-paths"] });
+      queryClient.invalidateQueries({ queryKey: ["education-path"] });
     },
   });
 }

@@ -5,6 +5,7 @@ export interface User {
   name?: string;
   role: UserRole;
   username?: string;
+  phone?: string;
   bankCustomerId?: string;
 }
 

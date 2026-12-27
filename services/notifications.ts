@@ -48,7 +48,6 @@ export async function fetchNotifications(
 
 export async function fetchUnreadCount(): Promise<number> {
   const res = await api.get<any>("/notifications/unread");
-  console.log("[API] /notifications/unread raw response:", JSON.stringify(res.data));
   if (typeof res.data === "number") return res.data;
   if (res.data?.count !== undefined) return res.data.count;
   if (res.data?.unreadCount !== undefined) return res.data.unreadCount;
@@ -74,14 +73,14 @@ export async function registerPushToken(
 }
 
 export async function unregisterPushToken(): Promise<void> {
-  await api.post("/notifications/push/unregister");
+  // Serveur lent : se déconnecter ne doit pas rester bloqué.
+  await api.post("/notifications/push/unregister", undefined, { timeout: 5_000 });
 }
 
 export async function fetchPreferences(): Promise<NotificationPreferences> {
   const res = await api.get<NotificationPreferences>(
     "/notifications/preferences",
   );
-  console.log(res.data);
   return res.data;
 }
 

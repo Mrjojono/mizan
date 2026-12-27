@@ -8,8 +8,11 @@ export interface OfflineCache {
 }
 
 interface AuthState {
+  /** Personne connectée. Sert à garder ses choix à part sur un téléphone partagé. */
+  userId: string | null;
   bankCustomerId: string | null;
   offlineCache: OfflineCache;
+  setUserId: (id: string | null) => void;
   setBankCustomerId: (id: string | null) => void;
   updateOfflineCache: () => void;
   clearAuth: () => void;
@@ -23,8 +26,11 @@ const INITIAL_OFFLINE_CACHE: OfflineCache = {
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
+      userId: null,
       bankCustomerId: null,
       offlineCache: INITIAL_OFFLINE_CACHE,
+
+      setUserId: (id) => set({ userId: id }),
 
       setBankCustomerId: (id) => set({ bankCustomerId: id }),
 
@@ -37,7 +43,7 @@ export const useAuthStore = create<AuthState>()(
         })),
 
       clearAuth: () =>
-        set({ bankCustomerId: null, offlineCache: INITIAL_OFFLINE_CACHE }),
+        set({ userId: null, bankCustomerId: null, offlineCache: INITIAL_OFFLINE_CACHE }),
     }),
     {
       name: "ora-auth",

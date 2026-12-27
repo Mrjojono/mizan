@@ -1,5 +1,5 @@
-import { useQuery, useQueries } from "@tanstack/react-query";
-import type { AnalyseData } from "@/types/analysis";
+import { useCallback } from "react";
+import { useQuery, useQueries, useQueryClient } from "@tanstack/react-query";
 import {
   fetchExpensesCategories,
   fetchExpensesDetect,
@@ -239,110 +239,32 @@ export function useSavingsRetention(query?: RevenueVariationQueryDto) {
   });
 }
 
+const fullOverview = (customerId: string | null, query?: AnalyticsQueryDto) => ({
+  queryKey: ["full-overview", customerId, query],
+  queryFn: () => fetchFullOverview(customerId!, query),
+});
+
 export function useFullOverview(query?: AnalyticsQueryDto) {
   const customerId = useCustomerId();
-  return useQuery({
-    queryKey: ["full-overview", customerId, query],
-    queryFn: () => fetchFullOverview(customerId!, query),
-    enabled: !!customerId,
-  });
+  return useQuery({ ...fullOverview(customerId, query), enabled: !!customerId });
 }
 
-// Extract both year and month from "YYYY-MM" key
-function parseMonthKey(monthKey: string): { year: number; month: number } {
-  const parts = monthKey.split("-");
-  const now = new Date();
-  const year = parts.length === 2 ? parseInt(parts[0], 10) : now.getFullYear();
-  const month = parts.length === 2 ? parseInt(parts[1], 10) : now.getMonth() + 1;
-  return { year, month };
-}
-
-function getMonthLabel(monthKey: string): string {
-  const months = [
-    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
-    "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
-  ];
-  const { year, month } = parseMonthKey(monthKey);
-  return `${months[month - 1]} ${year}`;
-}
-
-// Combined hook that maps real API data to the AnalyseData shape
-export function useAnalysis(monthKey: string) {
+/** Charge les totaux avant d'ouvrir l'écran qui les montre. */
+export function usePrefetchOverview() {
+  const queries = useQueryClient();
   const customerId = useCustomerId();
-  const { year, month } = parseMonthKey(monthKey);
-
-  const results = useQueries({
-    queries: [
-      { queryKey: ["expenses-categories-a", customerId, monthKey], queryFn: () => fetchExpensesCategories(customerId!, { year, month }), enabled: !!customerId },
-      { queryKey: ["expenses-detect-a", customerId, monthKey], queryFn: () => fetchExpensesDetect(customerId!, { year, month }), enabled: !!customerId },
-      { queryKey: ["expenses-recurring-a", customerId, monthKey], queryFn: () => fetchExpensesRecurring(customerId!, { year, month }), enabled: !!customerId },
-      { queryKey: ["expenses-variable-a", customerId, monthKey], queryFn: () => fetchExpensesVariable(customerId!, { year, month }), enabled: !!customerId },
-      { queryKey: ["expenses-ratio-a", customerId, monthKey], queryFn: () => fetchExpensesRatio(customerId!, { year, month }), enabled: !!customerId },
-      { queryKey: ["revenues-variation-a", customerId, monthKey], queryFn: () => fetchRevenuesVariation(customerId!, { months: 6, year, month }), enabled: !!customerId },
-    ],
-  });
-
-  const [categories, detect, recurring, variable, ratio, revenueVariation] = results;
-  const isLoading = results.some((r) => r.isLoading);
-  const error = results.find((r) => r.error)?.error;
-  const refetch = () => results.forEach((r) => r.refetch());
-  const isRefetching = results.some((r) => r.isFetching);
-
-  if (isLoading || !categories.data || !detect.data || !recurring.data || !variable.data || !ratio.data || !revenueVariation.data) {
-    return { data: undefined, isLoading, error, refetch, isRefetching };
-  }
-
-  const data: AnalyseData = {
-    monthKey,
-    label: getMonthLabel(monthKey),
-    totalExpenses: detect.data.totalExpenses,
-    transactionCount: detect.data.count,
-    averageTransaction: detect.data.averageTransactionAmount,
-    categories: categories.data.categories.map((c: any) => ({
-      category: c.category,
-      amount: c.amount,
-      percent: c.percent,
-      count: c.count,
-    })),
-    recurring: recurring.data.recurringExpenses.map((r: any) => ({
-      description: r.description,
-      averageAmount: r.averageAmount,
-      frequency: r.frequency,
-      occurrences: r.occurrences,
-      nextExpectedDate: r.nextExpectedDate,
-      category: r.category,
-    })),
-    variable: {
-      totalAmount: variable.data.variableExpenses,
-      count: variable.data.variableTransactions.length,
-      percent: variable.data.variablePercent,
-      transactions: variable.data.variableTransactions.map((t: any) => ({
-        description: t.description,
-        amount: t.amount,
-        date: t.date,
-      })),
+  return useCallback(
+    async (query?: AnalyticsQueryDto) => {
+      if (customerId) await queries.prefetchQuery(fullOverview(customerId, query));
     },
-    ratio: {
-      ratio: ratio.data.ratio,
-      label: ratio.data.ratioLabel,
-      expensesAmount: ratio.data.totalExpenses,
-      revenueAmount: ratio.data.totalRevenues,
-      interpretation: ratio.data.interpretation,
-    },
-    advice: null,
-    revenueVariation: {
-      monthlyRevenues: revenueVariation.data.monthlyRevenues.map((m: any) => ({
-        month: m.month,
-        amount: m.amount,
-        variationPercent: m.variationPercent,
-      })),
-      averageVariationPercent: revenueVariation.data.averageVariationPercent,
-      trend: revenueVariation.data.trend,
-      volatilityScore: revenueVariation.data.volatilityScore,
-      coefficientOfVariation: revenueVariation.data.coefficientOfVariation,
-    },
-  };
-
-  return { data, isLoading: false, error: undefined, refetch, isRefetching };
+    [customerId, queries],
+  );
 }
 
+/** Les totaux de plusieurs mois à la fois. Un mois sans chiffres reste vide, sans bloquer les autres. */
+export function useOverviews(months: { year: number; month: number }[]) {
+  const customerId = useCustomerId();
+  return useQueries({
+    queries: months.map(({ year, month }) => ({ ...fullOverview(customerId, { year, month }), enabled: !!customerId })),
+  });
+}

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   useInfiniteQuery,
   useMutation,
@@ -109,4 +110,15 @@ export function useDeleteAllNotifications() {
       queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
     },
   });
+}
+
+/** Nombre de messages non lus, relu à l'ouverture de l'écran. */
+export function useUnreadBadge() {
+  const count = useNotificationStore((s) => s.unreadCount);
+  const setCount = useNotificationStore((s) => s.setUnreadCount);
+  useEffect(() => {
+    // Sans réseau, on garde le dernier nombre connu.
+    fetchUnreadCount().then(setCount).catch(() => {});
+  }, [setCount]);
+  return count;
 }

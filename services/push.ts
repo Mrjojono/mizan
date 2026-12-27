@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
+import { isInAppLink } from "@/features/notifications/group";
 import { getAccessToken } from "./storage";
 import {
   registerPushToken as apiRegisterPush,
@@ -22,9 +23,7 @@ Notifications.setNotificationHandler({
 // ─── Fix #5 : import statique expo-router (supprime le require() dynamique) ───
 Notifications.addNotificationResponseReceivedListener((response) => {
   const link = response.notification.request.content.data?.link;
-  if (typeof link === "string") {
-    router.push(link as any);
-  }
+  if (typeof link === "string" && isInAppLink(link)) router.push(link as Href);
 });
 
 // ─── Fix #1 : canal Android obligatoire pour Android 8+ ──────────────────────
@@ -72,7 +71,6 @@ export async function registerForPushNotifications() {
     const platform = Platform.OS === "ios" ? "ios" : "android";
 
     await apiRegisterPush(token, platform);
-    console.log("[Push] token registered:", token);
 
     const accessToken = await getAccessToken();
     if (accessToken) {

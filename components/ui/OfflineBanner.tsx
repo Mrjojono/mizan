@@ -1,101 +1,54 @@
-import { useEffect, useRef, useState } from "react";
-import { Text, StyleSheet, ActivityIndicator } from "react-native";
-import { WifiOff, CloudOff, CheckCircle } from "lucide-react-native";
-import { FadeInDown, FadeOutUp } from "react-native-reanimated";
-import Animated from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { tokens } from "@/lib/tokens";
-import { useNetworkStatus } from "@/hooks/useNetworkStatus";
+import type { ReactNode } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { CircleCheck, CloudOff, WifiOff } from "lucide-react-native";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAuth } from "@/features/auth/session";
+import { useConnectionNotice, type ConnectionNotice } from "@/hooks/useConnectionNotice";
+import { colors, space, type } from "@/theme";
 
-type BannerState = "hidden" | "offline" | "reconnecting" | "reconnected";
+const NOTICES = {
+  "no-network": { text: "Vous êtes hors ligne", Icon: WifiOff, background: colors.saffronSoft },
+  "server-down": { text: "Service momentanément indisponible", Icon: CloudOff, background: colors.saffronSoft },
+  back: { text: "Connexion rétablie", Icon: CircleCheck, background: colors.lagoonSoft },
+} as const satisfies Record<ConnectionNotice, unknown>;
 
-export function OfflineBanner() {
-  const { isConnected, isChecking, connectionStatus } = useNetworkStatus();
+/**
+ * Dit l'état de la connexion au-dessus de l'app. Il pousse l'écran vers le bas au lieu de le couvrir :
+ * la marge du haut est déjà prise par le bandeau, on la retire donc aux écrans.
+ */
+export function OfflineBanner({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
-  const [banner, setBanner] = useState<BannerState>("hidden");
-  const prevConnected = useRef(isConnected);
-
-  useEffect(() => {
-    if (isConnected) {
-      if (prevConnected.current === false) {
-        setBanner("reconnected");
-      } else {
-        setBanner("hidden");
-      }
-    } else if (isChecking) {
-      setBanner("reconnecting");
-    } else {
-      setBanner("offline");
-    }
-    prevConnected.current = isConnected;
-  }, [isConnected, isChecking]);
-
-  useEffect(() => {
-    if (banner !== "reconnected") return;
-    const t = setTimeout(() => setBanner("hidden"), 2500);
-    return () => clearTimeout(t);
-  }, [banner]);
-
-  if (banner === "hidden") return null;
-
-  const isReconnecting = banner === "reconnecting";
-  const isReconnected = banner === "reconnected";
-
-  const bgColor = isReconnected
-    ? tokens.accent
-    : isReconnecting
-      ? tokens.warning
-      : tokens.negative;
-
-  const textColor = isReconnecting ? "#1A1A1A" : "#FFFFFF";
+  const { isAuthenticated } = useAuth();
+  const current = useConnectionNotice();
+  // Avant la connexion, chaque formulaire affiche déjà sa propre erreur de réseau.
+  const notice = isAuthenticated && current ? NOTICES[current] : null;
 
   return (
-    <Animated.View
-      entering={FadeInDown.duration(300)}
-      exiting={FadeOutUp.duration(300)}
-      style={[styles.banner, { backgroundColor: bgColor, paddingTop: insets.top }]}
-    >
-      {isReconnecting ? (
-        <ActivityIndicator size={16} color="#1A1A1A" />
-      ) : isReconnected ? (
-        <CheckCircle size={16} color="#FFF" />
-      ) : connectionStatus === "server-down" ? (
-        <CloudOff size={16} color="#FFF" />
-      ) : (
-        <WifiOff size={16} color="#FFF" />
-      )}
-      {!isReconnecting && !isReconnected && (
-        <ActivityIndicator size={12} color="#FFFFFF" style={{ opacity: 0.7 }} />
-      )}
-      <Text style={[styles.text, { color: textColor }]}>
-        {isReconnecting
-          ? "Reconnexion…"
-          : isReconnected
-            ? "Connecté"
-            : connectionStatus === "server-down"
-              ? "Service momentanément indisponible"
-              : "Vous êtes hors ligne"}
-      </Text>
-    </Animated.View>
+    <SafeAreaInsetsContext.Provider value={notice ? { ...insets, top: 0 } : insets}>
+      {notice ? (
+        <View
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={[styles.banner, { paddingTop: insets.top + space.xs, backgroundColor: notice.background }]}
+        >
+          <notice.Icon size={18} color={colors.ink} />
+          <Text style={styles.text}>{notice.text}</Text>
+        </View>
+      ) : null}
+      <View style={styles.app}>{children}</View>
+    </SafeAreaInsetsContext.Provider>
   );
 }
 
 const styles = StyleSheet.create({
+  app: { flex: 1 },
   banner: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 9999,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    paddingBottom: 8,
-    paddingHorizontal: 16,
+    gap: space.sm,
+    paddingBottom: space.sm,
+    paddingHorizontal: space.md,
   },
-  text: {
-    fontSize: 13,
-    fontFamily: "DMSans_500Medium",
-  },
+  text: { ...type.small, color: colors.ink },
 });

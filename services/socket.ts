@@ -24,10 +24,6 @@ class NotificationSocketManager {
       reconnectionDelay: 2000,
     });
 
-    this.socket.onAny((event, ...args) => {
-      console.log("[Socket] event reçu:", event, JSON.stringify(args));
-    });
-
     this.socket.on("connect", () => {
       console.log("[NotificationSocket] connected");
     });

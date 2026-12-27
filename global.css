@@ -59,6 +59,25 @@
 }
 
 @theme {
+    /* Mizan. Même source que theme/colors.ts : garder les deux identiques. */
+    --font-title: "Gabarito_700Bold", sans-serif;
+    --font-amount: "Gabarito_800ExtraBold", sans-serif;
+    --font-body: "InstrumentSans_400Regular", sans-serif;
+    --font-body-medium: "InstrumentSans_500Medium", sans-serif;
+    --font-body-bold: "InstrumentSans_600SemiBold", sans-serif;
+    --color-ink: #1A1446;
+    --color-lagoon: #14B4C0;
+    --color-lagoon-text: #006B75;
+    --color-lagoon-soft: #DDF4F5;
+    --color-saffron: #FFB81C;
+    --color-saffron-text: #7A4F00;
+    --color-saffron-soft: #FFF1CF;
+    --color-danger: #B3261E;
+    --color-danger-soft: #FBE6E3;
+    --color-quiet: #5C5875;
+    --color-mist: #F3F2F8;
+    --color-line: #DEDCE9;
+
     --font-display: "PlayfairDisplay_700Bold", serif;
     --font-bebas: "BebasNeue_400Regular", sans-serif;
 

@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   fetchPreferences,
   updatePreferences,
+  type NotificationPreferences,
 } from "@/services/notifications";
 
 const PREFERENCES_KEY = ["notification-preferences"];
@@ -15,12 +16,20 @@ export function usePreferences() {
 }
 
 export function useUpdatePreferences() {
-  const queryClient = useQueryClient();
+  const queries = useQueryClient();
 
   return useMutation({
     mutationFn: updatePreferences,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: PREFERENCES_KEY });
+    onMutate: async (change) => {
+      await queries.cancelQueries({ queryKey: PREFERENCES_KEY });
+      const before = queries.getQueryData<NotificationPreferences>(PREFERENCES_KEY);
+      if (before) {
+        const next = { ...before, ...change, types: { ...before.types, ...change.types } };
+        queries.setQueryData(PREFERENCES_KEY, next);
+      }
+      return { before };
     },
+    onError: (_error, _change, context) => queries.setQueryData(PREFERENCES_KEY, context?.before),
+    onSettled: () => queries.invalidateQueries({ queryKey: PREFERENCES_KEY }),
   });
 }

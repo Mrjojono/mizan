@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient, useQueries } from "@tanstack/react-query";
 import {
   fetchSavingsGoals,
-  fetchSavingsGoal,
   createSavingsGoal,
   updateSavingsGoal,
   deleteSavingsGoal,
@@ -22,21 +21,12 @@ export function useSavingsGoals() {
   });
 }
 
-export function useSavingsGoal(id: string) {
-  return useQuery({
-    queryKey: ["savings-goal", id],
-    queryFn: () => fetchSavingsGoal(id),
-    enabled: !!id,
-  });
-}
-
 export function useCreateSavingsGoal() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: CreateSavingsGoalDto) => createSavingsGoal(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["savings-goals"] });
-    },
+    // Rendu à l'écran seulement quand la liste est à jour.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["savings-goals"] }),
   });
 }
 
@@ -45,10 +35,7 @@ export function useUpdateSavingsGoal() {
   return useMutation({
     mutationFn: (params: { id: string; data: UpdateSavingsGoalDto }) =>
       updateSavingsGoal(params.id, params.data),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["savings-goals"] });
-      queryClient.invalidateQueries({ queryKey: ["savings-goal", variables.id] });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["savings-goals"] }),
   });
 }
 
@@ -56,29 +43,30 @@ export function useDeleteSavingsGoal() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteSavingsGoal(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["savings-goals"] });
-    },
+    // Rendu à l'écran seulement quand la liste est à jour.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["savings-goals"] }),
   });
 }
 
-export function useSavingsIndicators() {
+/** Part gardée chaque mois, et ce qui reste après les dépenses. */
+export function useSavingsRate() {
   const customerId = useAuthStore((s) => s.bankCustomerId);
-  return useQueries({
+  return useQuery({
+    queryKey: ["savings-rate-ind", customerId],
+    queryFn: () => fetchSavingsRate(customerId!),
+    enabled: !!customerId,
+  });
+}
+
+/** Régularité et durée de l'épargne. Chacune peut manquer. */
+export function useSavingsHabits() {
+  const customerId = useAuthStore((s) => s.bankCustomerId);
+  const enabled = !!customerId;
+  const [frequency, retention] = useQueries({
     queries: [
-      { queryKey: ["savings-rate-ind", customerId], queryFn: () => fetchSavingsRate(customerId!), enabled: !!customerId },
-      { queryKey: ["savings-freq-ind", customerId], queryFn: () => fetchSavingsFrequency(customerId!, { months: 6 }), enabled: !!customerId },
-      { queryKey: ["savings-ret-ind", customerId], queryFn: () => fetchSavingsRetention(customerId!, { months: 3 }), enabled: !!customerId },
+      { queryKey: ["savings-freq-ind", customerId], queryFn: () => fetchSavingsFrequency(customerId!, { months: 6 }), enabled },
+      { queryKey: ["savings-ret-ind", customerId], queryFn: () => fetchSavingsRetention(customerId!, { months: 3 }), enabled },
     ],
   });
-}
-
-export function useCreateGoal() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (data: CreateSavingsGoalDto) => createSavingsGoal(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["savings-goals"] });
-    },
-  });
+  return { frequency: frequency.data, retention: retention.data };
 }

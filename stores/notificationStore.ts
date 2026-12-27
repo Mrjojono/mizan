@@ -7,6 +7,9 @@ import { notificationSocket } from "@/services/socket";
 interface NotificationState {
   notifications: Notification[];
   unreadCount: number;
+  /** Reçue à l'instant, à montrer une fois. Jamais gardée sur le téléphone. */
+  arrived: Notification | null;
+  dismissArrived: () => void;
   setNotifications: (notifications: Notification[]) => void;
   appendNotifications: (notifications: Notification[]) => void;
   prependNotification: (notification: Notification) => void;
@@ -38,6 +41,8 @@ export const useNotificationStore = create<NotificationState>()(
     (set) => ({
       notifications: [],
       unreadCount: 0,
+      arrived: null,
+      dismissArrived: () => set({ arrived: null }),
 
       setNotifications: (notifications) =>
         set({
@@ -66,6 +71,7 @@ export const useNotificationStore = create<NotificationState>()(
           if (exists) return state;
           return {
             notifications: [notification, ...state.notifications],
+            arrived: notification.isRead ? null : notification,
             unreadCount: state.unreadCount + (notification.isRead ? 0 : 1),
           };
         }),
@@ -93,10 +99,11 @@ export const useNotificationStore = create<NotificationState>()(
           unreadCount: 0,
         })),
 
-      clear: () => set({ notifications: [], unreadCount: 0 }),
+      clear: () => set({ notifications: [], unreadCount: 0, arrived: null }),
     }),
     {
       name: "notifications",
+      partialize: ({ notifications, unreadCount }) => ({ notifications, unreadCount }),
       storage: createJSONStorage(() => AsyncStorage),
     },
   ),

@@ -6,7 +6,7 @@ import {
   disableMfa,
   enableEmailMfa,
   verifyEmailMfa,
-} from "@/services/auth";
+} from "@/features/auth/api";
 
 export function useMfaStatus() {
   return useQuery({
