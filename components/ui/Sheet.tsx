@@ -7,6 +7,7 @@ import {
   useBottomSheetTimingConfigs,
   type BottomSheetBackdropProps,
 } from "@gorhom/bottom-sheet";
+import { useIsFocused } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { duration, easing } from "@/motion/tokens";
 import { space } from "@/theme";
@@ -33,6 +34,7 @@ export function Sheet({ visible, onClose, title, text, children }: Props) {
   const sheet = useRef<BottomSheetModal>(null);
   const isOpen = useRef(false);
   const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
   const motion = useBottomSheetTimingConfigs({ duration: duration.screen, easing: easing.enter });
 
   useEffect(() => {
@@ -55,6 +57,11 @@ export function Sheet({ visible, onClose, title, text, children }: Props) {
     });
     return () => back.remove();
   }, [visible, onClose]);
+
+  // Un autre écran s'ouvre, par exemple depuis une notification : la feuille ne reste pas par-dessus.
+  useEffect(() => {
+    if (visible && !focused) onClose();
+  }, [visible, focused, onClose]);
 
   return (
     <BottomSheetModal

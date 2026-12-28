@@ -4,7 +4,6 @@ import { FillingBox } from "@/components/brand";
 import { Band } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { FormScreen } from "@/components/ui/FormScreen";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { currentMonth, monthYear } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
 import { CountUp } from "@/motion";
@@ -29,8 +28,7 @@ export function GoalScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { goal, isLoading } = useGoal(id);
 
-  if (isLoading) return <FormScreen title="Votre objectif" footer={null}><Skeleton band rows={0} /></FormScreen>;
-  if (!goal) return <MissingGoal />;
+  if (!goal) return <MissingGoal loading={isLoading} />;
   const open = (pathname: "/goal/[id]/edit" | "/goal/[id]/deposit") => router.push({ pathname, params: { id } });
 
   return (

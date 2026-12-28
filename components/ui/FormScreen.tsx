@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { ArrowLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { SeenScrollView } from "@/motion/Seen";
 import { colors, space } from "@/theme";
 import { IconButton } from "./IconButton";
@@ -32,12 +32,11 @@ type Props = {
 export function FormScreen({ title, subtitle, step, action, onBack, visual, tint, children, footer }: Props) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const keyboardVisible = useKeyboardVisible();
+  const keyboard = useKeyboardInset();
   const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace("/")));
 
   return (
-    // Coupé sans clavier : sinon Android garde un vide sous le bouton après sa fermeture.
-    <KeyboardAvoidingView behavior="padding" enabled={keyboardVisible} style={[styles.screen, tint ? { backgroundColor: tint } : null]}>
+    <View onLayout={keyboard.onLayout} style={[styles.screen, { paddingBottom: keyboard.inset }, tint ? { backgroundColor: tint } : null]}>
       <StatusBar style="dark" />
       <View style={[styles.header, { marginTop: insets.top + space.md }]}>
         {onBack === null ? null : (
@@ -58,7 +57,7 @@ export function FormScreen({ title, subtitle, step, action, onBack, visual, tint
         </View>
         {children}
       </SeenScrollView>
-      <View style={[styles.footer, { paddingBottom: space.md + (keyboardVisible ? 0 : insets.bottom) }]}>{footer}</View>
-    </KeyboardAvoidingView>
+      <View style={[styles.footer, { paddingBottom: space.md + (keyboard.visible ? 0 : insets.bottom) }]}>{footer}</View>
+    </View>
   );
 }

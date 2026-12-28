@@ -18,12 +18,12 @@ import { useGoal } from "../hooks/useGoals";
 export function DepositScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { goal } = useGoal(id);
+  const { goal, isLoading } = useGoal(id);
   const [amount, setAmount] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const update = useUpdateSavingsGoal();
 
-  if (!goal) return <MissingGoal />;
+  if (!goal) return <MissingGoal loading={isLoading} />;
 
   const save = () => {
     setChecked(true);

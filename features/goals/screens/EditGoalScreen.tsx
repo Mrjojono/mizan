@@ -54,6 +54,6 @@ function EditForm({ goal, othersMonthly }: { goal: Goal; othersMonthly: number }
 
 export function EditGoalScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { goal, othersMonthly } = useGoal(id);
-  return goal ? <EditForm goal={goal} othersMonthly={othersMonthly} /> : <MissingGoal />;
+  const { goal, othersMonthly, isLoading } = useGoal(id);
+  return goal ? <EditForm goal={goal} othersMonthly={othersMonthly} /> : <MissingGoal loading={isLoading} />;
 }

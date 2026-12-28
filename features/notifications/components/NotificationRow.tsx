@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { Bell } from "lucide-react-native";
+import { Bell, ReceiptText } from "lucide-react-native";
 import { RoundIcon } from "@/components/ui/RoundIcon";
 import { dayLabel } from "@/lib/dates";
 import { PressableRow } from "@/motion";
@@ -8,10 +8,12 @@ import type { Notification } from "@/services/notifications";
 import { whenText } from "../group";
 import { KINDS } from "../types";
 
+/** Une opération reçue mène aux dépenses. Le serveur n'a pas de type à part pour elle. */
+const TO_SPENDING = /\/analysis$/;
 const URGENT = /^(high|critical|warning)$/i;
 
 export function NotificationRow({ item, now, onPress }: { item: Notification; now: Date; onPress: () => void }) {
-  const Icon = KINDS[item.type]?.Icon ?? Bell;
+  const Icon = TO_SPENDING.test(item.link ?? "") ? ReceiptText : (KINDS[item.type]?.Icon ?? Bell);
   const when = whenText(item.createdAt, now, dayLabel);
   return (
     <PressableRow

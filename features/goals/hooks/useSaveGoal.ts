@@ -3,7 +3,7 @@ import { addMonths, currentMonth, lastDayOf, type YearMonth } from "@/lib/dates"
 import { getErrorMessage } from "@/lib/errors";
 import { haptic } from "@/motion";
 import { useCreateSavingsGoal, useUpdateSavingsGoal } from "@/queries/useSavings";
-import { monthlyFor, type Goal } from "../goals";
+import { monthlyFor, readyOn, type Goal } from "../goals";
 
 const DEFAULT_MONTHS = 6;
 
@@ -12,7 +12,10 @@ export function useSaveGoal({ name, goal, onSaved }: { name: string; goal?: Goal
   const now = currentMonth();
   const [title, setTitle] = useState(name);
   const [target, setTarget] = useState(goal?.target ?? null);
-  const [deadline, setDeadline] = useState<YearMonth>(goal?.deadline ?? addMonths(now, DEFAULT_MONTHS));
+  // Sans date choisie, on propose le mois déjà annoncé sur l'écran de l'objectif.
+  const [deadline, setDeadline] = useState<YearMonth>(
+    goal?.deadline ?? (goal && readyOn(goal, now)) ?? addMonths(now, DEFAULT_MONTHS),
+  );
   const [checked, setChecked] = useState(false);
   const create = useCreateSavingsGoal();
   const update = useUpdateSavingsGoal();

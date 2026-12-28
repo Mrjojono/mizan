@@ -11,8 +11,8 @@ import { useGoal } from "../hooks/useGoals";
 export function ReachedScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { goal } = useGoal(id);
-  if (!goal) return <MissingGoal />;
+  const { goal, isLoading } = useGoal(id);
+  if (!goal) return <MissingGoal loading={isLoading} />;
 
   const toList = () => router.dismissTo("/(tabs)/objectifs");
   return (
