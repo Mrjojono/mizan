@@ -13,8 +13,6 @@ Maquettes : https://claude.ai/artifact/WGCgEXrD15QANRp2ZuYu2H
 | Rive | **En attente** d'un fichier `.riv` | Personnage ou illustration d'accueil, si un designer en dessine |
 | Lottie | **Non** | Même rôle que Rive. Un seul des deux |
 
-`react-native-screen-transitions` est installé mais n'est utilisé nulle part : à retirer avec les paquets de l'ancienne app.
-
 ### Les mouvements de Mizan
 - **La balance** (signature) : les objets tombent dans les plateaux, le fléau oscille puis montre qui pèse le plus. Elle bouge avec les vrais montants.
 - **L'ouverture de l'app** (`features/launch`) : le M se dessine pendant le chargement, ses deux coupes se posent, il grandit et l'app s'ouvre à travers sa coupe. Le M n'oscille pas.
@@ -98,7 +96,7 @@ Un cauri est une récompense, jamais de l'argent : il ne remplace pas « F » et
 6. **Objectifs**. Fait : créer, modifier, supprimer, noter un versement. Restent l'historique des versements et l'ajustement automatique des rythmes, que le serveur ne permet pas.
 7. **Apprendre et défi des cauris**. Fait.
 8. **Profil, sécurité, aide, notifications, mois par mois**. Fait, essayé sur émulateur. Impossibles sans le serveur : modifier ses informations, appareils connectés, télécharger ou effacer ses données.
-9. **Thème clair partout**. Fait. Reste à supprimer les fichiers et paquets de l'ancienne app.
+9. **Thème clair partout**. Fait. Les fichiers et paquets de l'ancienne app sont supprimés.
 
 ## Décidé
 - Le nom affiché devient « Mizan ». L'identifiant Android `com.joankeli.OraApp` et le lien `oraapp://` restent : les changer crée une autre application et touche Firebase et EAS.
