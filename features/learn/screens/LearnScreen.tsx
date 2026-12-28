@@ -1,9 +1,10 @@
-import { ActivityIndicator, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
 import { Sparkles } from "lucide-react-native";
 import { ListRow } from "@/components/ui/ListRow";
 import { Section } from "@/components/ui/Section";
 import { TabScreen } from "@/components/ui/TabScreen";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { ChallengeCard } from "@/features/challenge/components/ChallengeCard";
 import { CowrieRow } from "@/features/challenge/components/CowrieRow";
 import { useRefresh } from "@/features/sources/hooks/useAutoSync";
@@ -43,7 +44,7 @@ export function LearnScreen() {
         </Section>
       ) : null}
       <Section title="Tous les parcours">
-        {paths.isLoading ? <ActivityIndicator size="large" color={colors.ink} /> : null}
+        {paths.isLoading ? <Skeleton rows={3} /> : null}
         {list.map((path) => (
           <PathRow key={path.id} path={path} />
         ))}

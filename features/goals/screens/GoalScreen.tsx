@@ -1,11 +1,13 @@
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { FillingBox } from "@/components/brand";
 import { Band } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { FormScreen } from "@/components/ui/FormScreen";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { currentMonth, monthYear } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
+import { CountUp } from "@/motion";
 import { colors, type } from "@/theme";
 import { isLate, isReached, percentOf, readyOn, shareOf, type Goal } from "../goals";
 import { useGoal } from "../hooks/useGoals";
@@ -27,7 +29,7 @@ export function GoalScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { goal, isLoading } = useGoal(id);
 
-  if (isLoading) return <FormScreen title="Votre objectif" footer={null}><ActivityIndicator size="large" color={colors.ink} /></FormScreen>;
+  if (isLoading) return <FormScreen title="Votre objectif" footer={null}><Skeleton band rows={0} /></FormScreen>;
   if (!goal) return <MissingGoal />;
   const open = (pathname: "/goal/[id]/edit" | "/goal/[id]/deposit") => router.push({ pathname, params: { id } });
 
@@ -41,7 +43,7 @@ export function GoalScreen() {
       <Band>
         <View style={styles.visual}>
           <FillingBox value={shareOf(goal)} />
-          <Text style={styles.percent}>{percentOf(goal)}&nbsp;%</Text>
+          <CountUp plain value={percentOf(goal)} suffix={"\u00A0%"} style={styles.percent} />
         </View>
       </Band>
     </FormScreen>

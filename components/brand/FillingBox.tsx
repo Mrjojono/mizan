@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { asImage } from "@/lib/accessibility";
 import { duration, easing } from "@/motion/tokens";
@@ -11,6 +11,8 @@ const H = 172;
 const PANE = { x: 46, y: 64, width: 148, height: 88 };
 const COLUMNS = 7;
 const ROWS = 8;
+const DROP_DELAY = 350;
+const DROP_MS = 520;
 
 /** Pièces posées en quinconce, du bas vers le haut, selon la part remplie. */
 const coins = Array.from({ length: ROWS * COLUMNS }, (_, i) => {
@@ -20,18 +22,30 @@ const coins = Array.from({ length: ROWS * COLUMNS }, (_, i) => {
 
 type Props = { /** Entre 0 et 1. */ value: number; size?: number };
 
-/** Tirelire à vitre : les pièces montent jusqu'à la part déjà mise de côté. */
+/** Tirelire à vitre : les pièces montent jusqu'à la part déjà mise de côté. Un versement en fait tomber une. */
 export function FillingBox({ value, size = W }: Props) {
   const k = size / W;
   const share = Math.max(0, Math.min(1, value));
-  const shown = share === 0 ? 0 : Math.max(COLUMNS, Math.round(share * coins.length));
-  const rise = useSharedValue(1);
+  const level = useSharedValue(0);
+  const drop = useSharedValue(1);
+  const before = useRef(share);
 
   useEffect(() => {
-    rise.set(withDelay(200, withTiming(0, { duration: duration.data, easing: easing.enter })));
-  }, [rise]);
+    const added = share > before.current;
+    before.current = share;
+    if (added) {
+      drop.set(0);
+      drop.set(withDelay(DROP_DELAY, withTiming(1, { duration: DROP_MS, easing: Easing.in(Easing.quad) })));
+    }
+    // La pile monte quand la pièce la touche.
+    level.set(withDelay(added ? DROP_DELAY + DROP_MS : 200, withTiming(share, { duration: duration.data, easing: easing.enter })));
+  }, [drop, level, share]);
 
-  const pile = useAnimatedStyle(() => ({ transform: [{ translateY: rise.get() * PANE.height * k }] }));
+  const pile = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - level.get()) * PANE.height * k }] }));
+  const coin = useAnimatedStyle(() => ({
+    opacity: drop.get() < 1 ? 1 : 0,
+    transform: [{ translateY: (-26 + drop.get() * (PANE.y + (1 - level.get()) * PANE.height)) * k }],
+  }));
   const pane = { left: PANE.x * k, top: PANE.y * k, width: PANE.width * k, height: PANE.height * k };
 
   return (
@@ -45,12 +59,17 @@ export function FillingBox({ value, size = W }: Props) {
       <View style={[styles.pane, pane, { borderRadius: 10 * k }]}>
         <Animated.View style={[StyleSheet.absoluteFill, pile]}>
           <Svg width={pane.width} height={pane.height} viewBox={`0 0 ${PANE.width} ${PANE.height}`}>
-            {coins.slice(0, shown).map((coin) => (
-              <Circle key={`${coin.x}-${coin.y}`} cx={coin.x} cy={coin.y} r={10} fill="#FFC531" stroke="#D98E04" strokeWidth={2} />
+            {coins.map(({ x, y }) => (
+              <Circle key={`${x}-${y}`} cx={x} cy={y} r={10} fill="#FFC531" stroke="#D98E04" strokeWidth={2} />
             ))}
           </Svg>
         </Animated.View>
       </View>
+      <Animated.View pointerEvents="none" style={[styles.coin, { left: (W / 2 - 11) * k }, coin]}>
+        <Svg width={22 * k} height={22 * k} viewBox="0 0 22 22">
+          <Circle cx={11} cy={11} r={10} fill="#FFC531" stroke="#D98E04" strokeWidth={2} />
+        </Svg>
+      </Animated.View>
       <Svg width={size} height={H * k} viewBox={`0 0 ${W} ${H}`} style={StyleSheet.absoluteFill}>
         <Rect {...PANE} rx={10} fill="none" stroke="#9A5426" strokeWidth={5} />
       </Svg>
@@ -59,5 +78,6 @@ export function FillingBox({ value, size = W }: Props) {
 }
 
 const styles = StyleSheet.create({
+  coin: { position: "absolute", top: 0 },
   pane: { position: "absolute", overflow: "hidden", backgroundColor: colors.white },
 });

@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { RefreshControl, StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useIsFocused } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SeenScrollView } from "@/motion/Seen";
 import { colors, space } from "@/theme";
 
 /** Écran d'un onglet : fond blanc, défilement, tirer pour rafraîchir. */
@@ -22,7 +23,7 @@ export function TabScreen({ children, onRefresh }: { children: ReactNode; onRefr
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       {/* Les onglets restent montés : seul celui qu'on voit règle la barre d'état. */}
       {focused ? <StatusBar style="dark" /> : null}
-      <ScrollView
+      <SeenScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -30,7 +31,7 @@ export function TabScreen({ children, onRefresh }: { children: ReactNode; onRefr
         }
       >
         {children}
-      </ScrollView>
+      </SeenScrollView>
     </View>
   );
 }

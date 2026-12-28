@@ -19,6 +19,8 @@ import { queryClient } from "@/lib/queryClient";
 import { screenTransition } from "@/motion";
 import { colors, navigationTheme } from "@/theme";
 
+export { CrashScreen as ErrorBoundary } from "@/components/ui/CrashScreen";
+
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {

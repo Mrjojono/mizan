@@ -15,8 +15,8 @@ export function SavingsHabits() {
         <ListRow
           icon={(p) => <PiggyBank {...p} />}
           title="Part gardée"
-          text="De ce qui entre chaque mois"
-          value={`${Math.round(rate.savingsRate)}\u00A0%`}
+          text={rate.savingsRate < 0 ? "Il sort plus que ce qui entre" : "De ce qui entre chaque mois"}
+          value={`${Math.max(0, Math.round(rate.savingsRate))}\u00A0%`}
         />
       ) : null}
       {frequency ? (

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Button } from "@/components/ui/Button";
 import { FormScreen } from "@/components/ui/FormScreen";
 import { NoteCard } from "@/components/ui/NoteCard";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { inMonth, monthName } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
 import { capitalize } from "@/lib/words";
@@ -59,7 +60,7 @@ export function MonthsScreen() {
           )
         }
       >
-        {isLoading ? <ActivityIndicator size="large" color={colors.ink} /> : null}
+        {isLoading ? <Skeleton band rows={3} /> : null}
       </FormScreen>
     );
 

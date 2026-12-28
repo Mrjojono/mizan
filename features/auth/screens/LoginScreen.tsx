@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { FormScreen } from "@/components/ui/FormScreen";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { EmailField } from "../components/EmailField";
+import { useAuth } from "../session";
 import { useLogin } from "../hooks/useLogin";
 import { styles } from "./LoginScreen.styles";
 
@@ -21,6 +22,7 @@ function LoginForm({ contact = "", changed }: Params) {
   const [email, setEmail] = useState(contact);
   const [password, setPassword] = useState("");
   const passwordRef = useRef<TextInput>(null);
+  const { lost } = useAuth();
   const { error, submitting, clearError, login } = useLogin();
   const submit = () => login(email, password);
 
@@ -36,6 +38,7 @@ function LoginForm({ contact = "", changed }: Params) {
       }
     >
       {changed ? <Text style={styles.notice}>Mot de passe changé. Connectez-vous avec le nouveau.</Text> : null}
+      {lost && !changed ? <Text style={styles.notice}>Votre session est finie. Reconnectez-vous pour continuer.</Text> : null}
       <EmailField
         value={email}
         onChangeText={(text) => {

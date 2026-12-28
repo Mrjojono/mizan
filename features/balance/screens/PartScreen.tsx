@@ -6,21 +6,23 @@ import { FormScreen } from "@/components/ui/FormScreen";
 import { NoteCard } from "@/components/ui/NoteCard";
 import { RoundIcon } from "@/components/ui/RoundIcon";
 import { Section } from "@/components/ui/Section";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useScore } from "@/queries/useScore";
 import { colors, space, type } from "@/theme";
 import { LevelBar } from "../components/LevelBar";
 import { usePlan } from "../hooks/usePlan";
-import { PARTS, partsOf, pointsText } from "../score";
+import { PARTS, partsOf, pointsText, type PartId } from "../score";
 
 /** Un poids du score : ce qu'il rapporte, pourquoi, et comment le faire monter. */
 export function PartScreen() {
   const router = useRouter();
   const { part: id } = useLocalSearchParams<{ part: string }>();
-  const { data } = useScore();
+  const { data, isLoading } = useScore();
   const { gestures } = usePlan();
   const part = data ? partsOf(data).find((item) => item.id === id) : undefined;
   const best = gestures.find((gesture) => gesture.component === id && !gesture.done);
 
+  if (isLoading) return <FormScreen title={PARTS[id as PartId]?.name ?? "Votre équilibre"} footer={null}><Skeleton rows={3} /></FormScreen>;
   if (!part) return <FormScreen title="Ce détail n’est pas disponible" subtitle="Revenez en arrière, puis réessayez." footer={null} />;
   const { owned, plural } = PARTS[part.id];
 

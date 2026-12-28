@@ -23,7 +23,11 @@ Maquettes : https://claude.ai/artifact/WGCgEXrD15QANRp2ZuYu2H
 - **Une feuille** (`components/ui/Sheet`) : monte du bas, suit le doigt, se ferme en glissant. Pour un détail (`DetailSheet`) ou une question ; une saisie garde sa page.
 - **Les onglets** : l'écran glisse un peu du côté choisi, l'icône s'enfonce.
 - **Le verrou** (`features/lock`) : même décor que l'ouverture, il grandit en s'effaçant.
-- **Les listes** : montée de 14 points, en cascade, sur les 6 premières lignes.
+- **Les listes** : montée de 14 points, en cascade, sur les 6 premières lignes. Les blocs d'un écran entrent un par un (`Cascade`).
+- **Les barres** (`Bar`) : se remplissent une fois, quand elles arrivent à l'écran (`useSeen`).
+- **La courbe du solde** (`features/home/components/BalanceTrend`) : se trace du 1er du mois à aujourd'hui, puis suit le doigt jour par jour.
+- **Un versement** (`FillingBox`) : une pièce tombe et le niveau monte.
+- **L'attente** (`Skeleton`) : la forme de l'écran à venir. **La panne** (`LoadFailed`) : dit que rien n'est perdu et propose de réessayer. On ne montre jamais « rien » quand on ne sait pas.
 
 | On va vers | Transition (`motion/navigation.ts`) |
 |---|---|
@@ -114,7 +118,9 @@ Un cauri est une récompense, jamais de l'argent : il ne remplace pas « F » et
 - L'alerte « Il manquera X F » (`features/home/forecast.ts`) part du dernier solde et des prélèvements des 14 prochains jours, sans compter de nouveau revenu.
 
 ## Fin de session et verrou
-- `SessionGuard` ramène à la connexion dès que la session se ferme, voulue ou refusée par le serveur. Une coupure de réseau ne déconnecte personne.
+- Les jetons et l'identité sont dans le coffre chiffré du téléphone (`services/vault.ts`), jamais dans `AsyncStorage`. Les anciennes valeurs en clair y sont déplacées une fois, puis effacées.
+- Sans session, seules les pages publiques listées dans `SessionGuard` s'ouvrent, même par un lien.
+- `SessionGuard` ramène à la connexion dès que la session se ferme, voulue ou refusée par le serveur. Un refus est expliqué : « Votre session est finie ». Une coupure de réseau ne déconnecte personne.
 - La déconnexion coupe d'abord les alertes, puis la session, puis vide les chiffres en mémoire.
 - `LockGate` couvre l'app et ses feuilles. Aucune notification ne s'affiche par-dessus.
 - À vérifier avec la banque : `config/support.ts` (téléphone, email) et `features/account/content.ts` (texte de confidentialité).
@@ -124,6 +130,27 @@ Un cauri est une récompense, jamais de l'argent : il ne remplace pas « F » et
 - Accepter les SMS par petits lots sur `/sms/sync` : l'app n'envoie plus que les nouveaux.
 - Le lien `https://app.orabank.ci/auth/set-password` reçu par email s'ouvre dans le navigateur, pas dans l'app, tant que le site ne publie pas `/.well-known/assetlinks.json` avec `com.joankeli.OraApp` et l'empreinte de signature. En attendant, l'email peut contenir `oraapp://set-password?token=...`.
 
+- Donner les opérations d'une catégorie : le détail d'une dépense en dépend.
+- Permettre de changer l'apport mensuel d'un objectif, ses informations personnelles, et de voir ses appareils connectés.
+- Permettre de télécharger et de supprimer ses données.
+
+## Ce qui manque (revue du 28 décembre 2026)
+**Avant la mise en ligne**
+- Essayer avec le vrai serveur, sur de vrais téléphones Android et sur iPhone.
+- Les vrais noms d'expéditeurs des SMS (`config/sms-senders.ts`), le contact du service client et le texte de confidentialité, validés par la banque.
+- Être prévenu des plantages chez les gens (rien n'est branché), et lancer les contrôles à chaque envoi sur GitHub.
+
+**À décider**
+- iPhone : Apple interdit de lire les SMS. Seule la saisie à la main y marche.
+- Hors connexion : rien n'est gardé, donc un démarrage sans réseau n'affiche aucun chiffre. Garder les derniers chiffres demande de les chiffrer.
+- Les notifications reçues restent en clair dans le téléphone jusqu'à la déconnexion.
+
+**Dans le code**
+- Des fonctions de l'ancienne app ne servent plus (dettes, revenus, historique des quiz) dans `queries/` et `services/`.
+- Quatre anciens fichiers dépassent la limite : `services/analytics.ts`, `services/api.tsx`, `queries/useAnalysis.ts`, `types/analytics/index.ts`.
+- Les tests couvrent les calculs, pas les écrans.
+
 ## Pour essayer
+- `npm run mock` : le début de l'email choisit la personne (`scripts/mock/people.mjs`).
 - `oraapp:///replay` : déconnecte et rejoue tout depuis l'ouverture (développement seulement).
 - `oraapp:///lab` : dessins et mouvements.

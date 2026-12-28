@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { ActivityIndicator, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { Button } from "@/components/ui/Button";
 import { DetailSheet, type Detail } from "@/components/ui/DetailSheet";
 import { FormScreen } from "@/components/ui/FormScreen";
 import { Section } from "@/components/ui/Section";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useMarkAllRead, useMarkRead, useNotificationList } from "@/queries/useNotifications";
 import type { Notification } from "@/services/notifications";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -39,7 +40,7 @@ export function NotificationsScreen() {
       action={items.some((item) => !item.isRead) ? <Button variant="link" label="Tout marquer lu" onPress={() => markAllRead()} /> : null}
       footer={null}
     >
-      {isLoading && items.length === 0 ? <ActivityIndicator size="large" color={colors.ink} /> : null}
+      {isLoading && items.length === 0 ? <Skeleton rows={4} /> : null}
       {!isLoading && items.length === 0 ? (
         <>
           <Text style={styles.text}>

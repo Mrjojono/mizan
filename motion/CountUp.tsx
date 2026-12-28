@@ -12,19 +12,21 @@ type Props = {
   from?: number;
   /** Nombre seul, sans « F » : un score, un pourcentage. */
   plain?: boolean;
+  /** Collé au nombre, par exemple « % ». */
+  suffix?: string;
 };
 
 /** Montant ou nombre qui défile sur le thread UI. Un seul par écran : le chiffre principal. */
-export function CountUp({ value, style, from = 0, plain = false }: Props) {
+export function CountUp({ value, style, from = 0, plain = false, suffix = "" }: Props) {
   const current = useSharedValue(from);
-  const final = plain ? groupDigits(value) : formatFcfa(value);
+  const final = (plain ? groupDigits(value) : formatFcfa(value)) + suffix;
 
   useEffect(() => {
     current.set(withTiming(value, { duration: duration.data, easing: easing.enter }));
   }, [current, value]);
 
   const animatedProps = useAnimatedProps(() => {
-    const text = plain ? groupDigits(current.get()) : formatFcfa(current.get());
+    const text = (plain ? groupDigits(current.get()) : formatFcfa(current.get())) + suffix;
     return { text, defaultValue: text } as object;
   });
 

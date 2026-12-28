@@ -22,7 +22,19 @@ adb reverse tcp:4545 tcp:4545
 EXPO_PUBLIC_API_URL=http://127.0.0.1:4545 npx expo start --dev-client
 ```
 
-Tous les mots de passe marchent, sauf `faux` et `mfa` (double vérification).
+Tous les mots de passe marchent, sauf `faux` et `mfa` (double vérification). Le début de l'email choisit la personne :
+
+| Email | Ce qu'on voit |
+|---|---|
+| `afi@…` ou un autre | Un mois serré, il va manquer de l'argent |
+| `koffi@…` | Un mois confortable |
+| `awa@…` | Un compte à découvert |
+| `vide@…` | Rien avant l'accord sur les SMS |
+| `panne@…` | Le serveur ne répond pas |
+| `lent@…` | Trois secondes d'attente partout |
+| `expire@…` | Session refusée après 20 secondes |
+
+Une opération arrive en direct 20 secondes après la connexion.
 
 ## Contrôler
 

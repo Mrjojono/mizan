@@ -17,6 +17,8 @@ type AuthContextValue = {
   /** Ouvre la session avec les jetons reçus, par exemple à la fin de l'inscription. */
   signIn: (credentials: Credentials) => Promise<void>;
   logout: () => Promise<void>;
+  /** Vrai quand la session a été refusée, pour l'expliquer à la connexion. */
+  lost: boolean;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -56,15 +58,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [signIn],
   );
 
-  const logout = useCallback(async () => {
+  const end = useCallback(async (lost: boolean) => {
     await closeSession();
-    setSession({ user: null, mfaContact: null });
+    setSession({ user: null, mfaContact: null, lost });
   }, []);
+  const logout = useCallback(() => end(false), [end]);
 
   useEffect(() => {
-    setSessionLostHandler(() => void logout());
+    setSessionLostHandler(() => void end(true));
     return () => setSessionLostHandler(() => {});
-  }, [logout]);
+  }, [end]);
 
   const value: AuthContextValue = {
     user: session?.user ?? null,
@@ -75,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loginWithMfa,
     signIn,
     logout,
+    lost: session?.lost ?? false,
   };
 
   return <AuthContext value={value}>{children}</AuthContext>;

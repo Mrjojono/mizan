@@ -1,14 +1,13 @@
-import { ActivityIndicator } from "react-native";
 import { Button } from "@/components/ui/Button";
 import { FormScreen } from "@/components/ui/FormScreen";
-import { colors } from "@/theme";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 /** Leçon ou parcours en chargement, ou impossible à charger. */
 export function LoadState({ loading, onRetry }: { loading: boolean; onRetry: () => void }) {
   if (loading)
     return (
       <FormScreen title="" footer={null}>
-        <ActivityIndicator size="large" color={colors.ink} />
+        <Skeleton rows={4} />
       </FormScreen>
     );
   return (

@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Check } from "lucide-react-native";
+import Animated, { ZoomIn } from "react-native-reanimated";
 import { formatFcfa } from "@/lib/money";
 import { haptic, PressableRow } from "@/motion";
 import { colors, radius, space, type } from "@/theme";
@@ -27,7 +28,11 @@ export function GestureRow({ gesture, onToggle }: { gesture: Gesture; onToggle: 
       style={styles.row}
     >
       <View style={[styles.box, done && styles.boxDone]}>
-        {done ? <Check size={18} strokeWidth={3} color={colors.white} /> : null}
+        {done ? (
+          <Animated.View entering={ZoomIn.springify().damping(12).stiffness(220)}>
+            <Check size={18} strokeWidth={3} color={colors.white} />
+          </Animated.View>
+        ) : null}
       </View>
       <View style={styles.texts}>
         <Text style={[styles.title, done && styles.titleDone]}>{title}</Text>

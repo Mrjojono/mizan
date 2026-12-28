@@ -1,4 +1,4 @@
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Info } from "lucide-react-native";
 import { AnimatedBalance, SavingsBox } from "@/components/brand";
@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/Button";
 import { ListRow } from "@/components/ui/ListRow";
 import { Section } from "@/components/ui/Section";
 import { TabScreen } from "@/components/ui/TabScreen";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useRefresh } from "@/features/sources/hooks/useAutoSync";
-import { CountUp } from "@/motion";
+import { Cascade, CountUp } from "@/motion";
 import { useScore, useScoreHistory } from "@/queries/useScore";
-import { colors } from "@/theme";
 import { NoScore } from "../components/NoScore";
 import { PartRow } from "../components/PartRow";
 import { ScoreHistory } from "../components/ScoreHistory";
@@ -34,10 +34,10 @@ export function BalanceScreen() {
       <Text accessibilityRole="header" style={styles.title}>
         Votre équilibre
       </Text>
-      {isLoading ? <ActivityIndicator size="large" color={colors.ink} /> : null}
-      {!isLoading && !data ? <NoScore error={error} /> : null}
+      {isLoading ? <Skeleton band amount rows={4} /> : null}
+      {!isLoading && !data ? <NoScore error={error} onRetry={refresh} /> : null}
       {data ? (
-        <>
+        <Cascade>
           <Band tone={heavy ? "attention" : "good"}>
             <View style={styles.visual}>
               <AnimatedBalance
@@ -74,7 +74,7 @@ export function BalanceScreen() {
             text="Quatre poids, et rien d’autre"
             onPress={() => router.push("/balance/how")}
           />
-        </>
+        </Cascade>
       ) : null}
     </TabScreen>
   );

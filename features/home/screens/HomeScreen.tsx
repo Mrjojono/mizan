@@ -1,52 +1,40 @@
-import { ActivityIndicator, Text, View } from "react-native";
 import { TabScreen } from "@/components/ui/TabScreen";
+import { LoadFailed } from "@/components/ui/LoadFailed";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { ChallengeCard } from "@/features/challenge/components/ChallengeCard";
 import { useRefresh } from "@/features/sources/hooks/useAutoSync";
 import { useMonthTotals } from "@/features/sources/hooks/useMonthTotals";
 import { useSources } from "@/features/sources/sourcesStore";
-import { CountUp, Enter } from "@/motion";
-import { colors } from "@/theme";
+import { Cascade } from "@/motion";
 import { BalanceCard } from "../components/BalanceCard";
+import { BalanceHero } from "../components/BalanceHero";
 import { EmptyHome } from "../components/EmptyHome";
 import { HomeTop } from "../components/HomeTop";
 import { ShortfallCard } from "../components/ShortfallCard";
 import { UpcomingCharges } from "../components/UpcomingCharges";
 import { useForecast } from "../hooks/useForecast";
-import { styles } from "./HomeScreen.styles";
-
-/** Dit le sens du montant, pour ne jamais écrire « il vous reste −40 000 F ». */
-const amountLabel = (amount: number, monthly: boolean) => {
-  if (monthly) return amount < 0 ? "Il manque chaque mois" : "Il vous reste chaque mois";
-  return amount < 0 ? "Découvert d’environ" : "Il vous reste environ";
-};
 
 export function HomeScreen() {
   const refresh = useRefresh();
   const { sms } = useSources();
-  const { totals, estimated, isLoading } = useMonthTotals();
-  const { balance, shortfall, upcoming } = useForecast();
+  const { totals, estimated, isLoading, failed } = useMonthTotals();
+  const { balance, days, alert, upcoming } = useForecast();
   const amount = balance ?? (totals ? totals.moneyIn - totals.moneyOut : 0);
 
   return (
     <TabScreen onRefresh={refresh}>
       <HomeTop />
-      {isLoading ? <ActivityIndicator size="large" color={colors.ink} style={styles.loading} /> : null}
-      {!isLoading && !totals ? <EmptyHome reading={sms.bank.on || sms.mobileMoney.on} /> : null}
+      {isLoading ? <Skeleton amount band rows={3} /> : null}
+      {failed ? <LoadFailed title="Vos chiffres n’ont pas pu être chargés" onRetry={refresh} /> : null}
+      {!isLoading && !failed && !totals ? <EmptyHome reading={sms.bank.on || sms.mobileMoney.on} /> : null}
       {totals ? (
-        <>
-          <View>
-            <Text style={styles.label}>{amountLabel(amount, balance === null)}</Text>
-            <CountUp value={Math.abs(amount)} style={styles.amount} />
-          </View>
-          {shortfall ? (
-            <Enter index={1}>
-              <ShortfallCard step={shortfall} />
-            </Enter>
-          ) : null}
+        <Cascade>
+          <BalanceHero amount={amount} monthly={balance === null} days={days} />
+          {alert ? <ShortfallCard title={alert} /> : null}
           <BalanceCard {...totals} estimated={estimated} />
           {upcoming.length > 0 ? <UpcomingCharges charges={upcoming} /> : null}
           <ChallengeCard />
-        </>
+        </Cascade>
       ) : null}
     </TabScreen>
   );

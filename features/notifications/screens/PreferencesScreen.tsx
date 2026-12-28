@@ -1,11 +1,10 @@
-import { ActivityIndicator } from "react-native";
 import { Bell } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { FieldError } from "@/components/ui/FieldError";
 import { FormScreen } from "@/components/ui/FormScreen";
 import { SwitchRow } from "@/components/ui/SwitchRow";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { usePreferences, useUpdatePreferences } from "@/queries/usePreferences";
-import { colors } from "@/theme";
 import { KINDS } from "../types";
 
 /** Chaque interrupteur est enregistré tout de suite, et revient en arrière si le serveur refuse. */
@@ -19,7 +18,7 @@ export function PreferencesScreen() {
       subtitle="Mizan n’écrit que quand il y a quelque chose à faire."
       footer={null}
     >
-      {isLoading ? <ActivityIndicator size="large" color={colors.ink} /> : null}
+      {isLoading ? <Skeleton rows={5} /> : null}
       {!isLoading && !data ? (
         <>
           <FieldError message="Vos réglages n’ont pas pu être chargés." />

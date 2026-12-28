@@ -20,7 +20,8 @@ import type { User } from "@/types/auth";
 import { getCurrentUser, refreshTokens, revokeSession } from "../api";
 
 export type Credentials = { accessToken: string; refreshToken: string; user: User };
-export type StoredSession = { user: User | null; mfaContact: string | null };
+/** `lost` : le serveur a refusé la session, la personne n'a pas choisi de partir. */
+export type StoredSession = { user: User | null; mfaContact: string | null; lost?: boolean };
 
 const SIGNED_OUT: StoredSession = { user: null, mfaContact: null };
 
@@ -57,6 +58,13 @@ export async function openSession({ accessToken, refreshToken, user }: Credentia
   connect(user, accessToken);
 }
 
+/** Efface du téléphone tout ce qui appartient à la personne. */
+async function forget() {
+  await clearAuth();
+  useNotificationStore.getState().clear();
+  useAuthStore.getState().clearAuth();
+}
+
 export async function restoreSession(): Promise<StoredSession> {
   const stored = await getAccessToken();
   if (!stored) {
@@ -73,8 +81,8 @@ export async function restoreSession(): Promise<StoredSession> {
     // Sans réseau, on garde la session : seul un refus du serveur déconnecte.
     const user = isOffline(error) ? await getUser<User>() : null;
     if (user) return { user, mfaContact: null };
-    await clearAuth();
-    return SIGNED_OUT;
+    await forget();
+    return { ...SIGNED_OUT, lost: true };
   }
 }
 
@@ -84,10 +92,8 @@ export async function closeSession() {
   const refreshToken = await getRefreshToken();
   if (refreshToken) await revokeSession(refreshToken).catch(() => {});
   notificationSocket.disconnect();
-  await clearAuth();
+  await forget();
   // Les écrans encore ouverts gardent leurs chiffres le temps de se fermer : les vider ici les ferait
   // redemander au serveur. Le reste part tout de suite, et openSession() vide tout pour la personne suivante.
   queryClient.removeQueries({ type: "inactive" });
-  useNotificationStore.getState().clear();
-  useAuthStore.getState().clearAuth();
 }

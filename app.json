@@ -31,6 +31,7 @@
         "android.permission.POST_NOTIFICATIONS"
       ],
       "blockedPermissions": ["android.permission.RECEIVE_SMS"],
+      "allowBackup": false,
       "googleServicesFile": "./google-services.json",
       "intentFilters": [
         {
@@ -81,7 +82,8 @@
           "defaultChannel": "default",
           "sounds": []
         }
-      ]
+      ],
+      "expo-secure-store"
     ]
   }
 }

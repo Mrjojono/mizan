@@ -3,8 +3,11 @@ import { Text } from "react-native";
 import { categoryOf } from "@/components/money/categories";
 import { DetailSheet } from "@/components/ui/DetailSheet";
 import { FormScreen } from "@/components/ui/FormScreen";
+import { LoadFailed } from "@/components/ui/LoadFailed";
 import { ListRow } from "@/components/ui/ListRow";
 import { Section } from "@/components/ui/Section";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { isFailure } from "@/lib/errors";
 import { formatFcfa } from "@/lib/money";
 import { useExpensesRecurring } from "@/queries/useAnalysis";
 import type { RecurringExpenseItemDto } from "@/types/analytics";
@@ -13,9 +16,16 @@ import { styles } from "./SpendingScreen.styles";
 
 /** Ce qui part à intervalle régulier. */
 export function ChargesScreen() {
-  const { data } = useExpensesRecurring();
+  const { data, isLoading, error, refetch } = useExpensesRecurring();
   const [opened, setOpened] = useState<RecurringExpenseItemDto | null>(null);
   const items = [...(data?.recurringExpenses ?? [])].sort((a, b) => b.averageAmount - a.averageAmount);
+
+  if (!data && isFailure(error))
+    return (
+      <FormScreen title="Charges fixes" footer={null}>
+        <LoadFailed title="Vos charges n’ont pas pu être chargées" onRetry={refetch} />
+      </FormScreen>
+    );
 
   return (
     <FormScreen
@@ -39,6 +49,8 @@ export function ChargesScreen() {
             );
           })}
         </Section>
+      ) : isLoading ? (
+        <Skeleton rows={4} />
       ) : (
         <Text style={styles.text}>Aucune charge repérée pour l’instant.</Text>
       )}

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { queryClient } from "@/lib/queryClient";
 import type { Notification } from "@/services/notifications";
 import { notificationSocket } from "@/services/socket";
 
@@ -28,6 +29,8 @@ export function initSocketToStore() {
   notificationSocket.onNotification((n) => {
     if (!n) return;
     useNotificationStore.getState().prependNotification(n);
+    // Une alerte parle d'argent qui vient de bouger : les chiffres affichés doivent suivre.
+    void queryClient.invalidateQueries();
   });
   notificationSocket.onUnreadCount((count) => {
     useNotificationStore

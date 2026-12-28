@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { FormScreen } from "@/components/ui/FormScreen";
 import { dayLabel } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
-import { shortfallTitle } from "../components/ShortfallCard";
+import { forecastTitle } from "../alert";
 import type { ForecastStep } from "../forecast";
 import { useForecast } from "../hooks/useForecast";
 import { styles } from "./ShortfallScreen.styles";
@@ -26,11 +26,11 @@ function Step({ step }: { step: ForecastStep }) {
 /** Le calcul derrière l'alerte : le solde, puis chaque prélèvement attendu. */
 export function ShortfallScreen() {
   const router = useRouter();
-  const { balance, steps, shortfall } = useForecast();
+  const { balance, steps, isLoading } = useForecast();
 
   return (
     <FormScreen
-      title={shortfall ? shortfallTitle(shortfall) : "Vos prochains prélèvements passent"}
+      title={isLoading ? "Vos prochains prélèvements" : forecastTitle(balance, steps)}
       subtitle="Calcul fait sans nouveau revenu d’ici là."
       footer={<Button label="Voir mes dépenses" onPress={() => router.dismissTo("/(tabs)/analysis")} />}
     >

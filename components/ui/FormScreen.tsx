@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { ArrowLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { SeenScrollView } from "@/motion/Seen";
 import { colors, space } from "@/theme";
 import { IconButton } from "./IconButton";
 import { styles } from "./FormScreen.styles";
@@ -47,7 +48,7 @@ export function FormScreen({ title, subtitle, step, action, onBack, visual, tint
         {step ? <Text style={styles.step}>{step}</Text> : null}
         {action}
       </View>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <SeenScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {visual ? <View style={styles.visual}>{visual}</View> : null}
         <View style={styles.intro}>
           <Text accessibilityRole="header" style={styles.title}>
@@ -56,7 +57,7 @@ export function FormScreen({ title, subtitle, step, action, onBack, visual, tint
           {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         </View>
         {children}
-      </ScrollView>
+      </SeenScrollView>
       <View style={[styles.footer, { paddingBottom: space.md + (keyboardVisible ? 0 : insets.bottom) }]}>{footer}</View>
     </KeyboardAvoidingView>
   );
