@@ -93,11 +93,12 @@ const awa = {
   habits: { months: 1, average: 10000, days: 6 },
 };
 
-/** Même argent qu'Afi, mais rien avant l'accord sur les SMS, un serveur en panne, très lent, ou une session refusée après 20 secondes. */
+/** Même argent qu'Afi, mais rien avant l'accord sur les SMS, un serveur en panne, très lent, ou une session refusée après 20 secondes. « libre » s'est inscrit sans compte bancaire. */
 const PEOPLE = {
   afi,
   koffi,
   awa,
+  libre: { ...koffi, name: "Sena Libre", noBank: true, waitsForSms: true, goals: [] },
   vide: { ...afi, name: "Nouveau Compte", waitsForSms: true, goals: [] },
   panne: { ...afi, name: "Serveur En Panne", broken: true },
   lent: { ...afi, name: "Réseau Lent", delay: 3000 },
@@ -111,9 +112,9 @@ for (const [id, person] of Object.entries(PEOPLE)) {
 /** Une adresse inconnue ouvre Afi. */
 export const personOf = (contact = "") => PEOPLE[String(contact).split("@")[0].toLowerCase()] ?? afi;
 
-export const userOf = ({ id, name }) => ({
+export const userOf = ({ id, name, noBank }) => ({
   id: `u-${id}`,
-  bankCustomerId: `c-${id}`,
+  bankCustomerId: noBank ? undefined : `c-${id}`,
   name,
   username: name.split(" ")[0],
   email: `${id}@example.com`,

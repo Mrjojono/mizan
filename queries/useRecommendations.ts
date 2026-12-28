@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchRecommendations, fetchPersonalAdvice } from "@/services/analytics";
-import { useAuthStore } from "@/stores/authStore";
+import { useCustomerId } from "@/stores/authStore";
 
 export function useRecommendations() {
-  const customerId = useAuthStore((s) => s.bankCustomerId);
+  const customerId = useCustomerId();
   return useQuery({
     queryKey: ["recommendations", customerId],
     queryFn: () => fetchRecommendations(customerId!),
@@ -12,7 +12,7 @@ export function useRecommendations() {
 }
 
 export function usePersonalAdvice() {
-  const customerId = useAuthStore((s) => s.bankCustomerId);
+  const customerId = useCustomerId();
   return useQuery({
     queryKey: ["personal-advice", customerId],
     queryFn: () => fetchPersonalAdvice(customerId!),

@@ -12,7 +12,7 @@ import {
   fetchSavingsFrequency,
   fetchSavingsRetention,
 } from "@/services/analytics";
-import { useAuthStore } from "@/stores/authStore";
+import { useCustomerId } from "@/stores/authStore";
 
 export function useSavingsGoals() {
   return useQuery({
@@ -50,7 +50,7 @@ export function useDeleteSavingsGoal() {
 
 /** Part gardée chaque mois, et ce qui reste après les dépenses. */
 export function useSavingsRate() {
-  const customerId = useAuthStore((s) => s.bankCustomerId);
+  const customerId = useCustomerId();
   return useQuery({
     queryKey: ["savings-rate-ind", customerId],
     queryFn: () => fetchSavingsRate(customerId!),
@@ -60,7 +60,7 @@ export function useSavingsRate() {
 
 /** Régularité et durée de l'épargne. Chacune peut manquer. */
 export function useSavingsHabits() {
-  const customerId = useAuthStore((s) => s.bankCustomerId);
+  const customerId = useCustomerId();
   const enabled = !!customerId;
   const [frequency, retention] = useQueries({
     queries: [

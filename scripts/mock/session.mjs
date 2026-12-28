@@ -20,7 +20,12 @@ export function personFrom(authorization = "") {
   }
 }
 
+/** Qui finit de s'inscrire : le lien reçu par email ouvre son compte. */
+let newcomer = personOf();
+
 function register({ otp, contact, accountNumber }) {
+  if (!accountNumber && !contact) return no("Il manque une adresse email.");
+  newcomer = personOf(accountNumber ? "afi" : "libre");
   if (otp) return otp === "000000" ? no("Code invalide ou expiré.") : [200, { step: "link_sent", message: "" }];
   if (contact) return [200, { step: "verify_otp", message: "" }];
   return accountNumber === "0000000000" ? no("Compte introuvable.") : [200, { step: "verify_contact", message: "" }];
@@ -36,8 +41,8 @@ function login({ contact, password }) {
 export function sessionAnswer(url, body, person) {
   if (/auth\/me/.test(url)) return [200, { user: userOf(person) }];
   if (/\/register$/.test(url)) return register(body);
-  if (/verify-set-password-token/.test(url)) return /expire/.test(url) ? no("Lien expiré") : [200, { valid: true, accountNumber: "4443185208" }];
-  if (/set-password/.test(url)) return opened(personOf());
+  if (/verify-set-password-token/.test(url)) return /expire/.test(url) ? no("Lien expiré") : [200, { valid: true }];
+  if (/set-password/.test(url)) return opened(newcomer);
   if (/login\/mfa/.test(url)) return body.code === "000000" ? no("Code invalide ou expiré.") : opened(personOf(body.mfaToken));
   if (/refresh/.test(url)) return isExpired(personOf(body.refreshToken)) ? [401, { message: "Session finie" }] : opened(personOf(body.refreshToken));
   if (/\/login/.test(url)) return login(body);

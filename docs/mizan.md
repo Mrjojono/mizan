@@ -103,6 +103,7 @@ Un cauri est une récompense, jamais de l'argent : il ne remplace pas « F » et
 9. **Thème clair partout**. Fait. Les fichiers et paquets de l'ancienne app sont supprimés.
 
 ## Décidé
+- Le numéro de compte est facultatif à l'inscription : une adresse email suffit. Sans lui, `User.bankCustomerId` est absent et les chiffres sont demandés avec `User.id` (`useCustomerId`).
 - Le nom affiché devient « Mizan ». L'identifiant Android `com.joankeli.OraApp` et le lien `oraapp://` restent : les changer crée une autre application et touche Firebase et EAS.
 - La branche `corrections` est fusionnée dans `dev`.
 - L'éligibilité aux crédits vient après la première version.
@@ -126,6 +127,11 @@ Un cauri est une récompense, jamais de l'argent : il ne remplace pas « F » et
 - À vérifier avec la banque : `config/support.ts` (téléphone, email) et `features/account/content.ts` (texte de confidentialité).
 
 ## À faire côté serveur
+- **Inscription sans numéro de compte** (l'app est prête, elle échouera tant que le serveur exige `accountNumber`) :
+  - `POST /auth/register` avec `{ contact, contactType }` envoie le code et répond `verify_otp` ; avec `{ contact, otp }`, il envoie le lien et répond `link_sent`.
+  - `POST /auth/resend-otp` accepte `{ contact }`.
+  - `/analytics/:id/...` accepte l'identifiant de la personne connectée quand elle n'a pas de `bankCustomerId`, et refuse celui de quelqu'un d'autre.
+  - `/sms/sync` range les opérations d'une personne sans `bankCustomerId`.
 - Garder l'historique des versements d'un objectif : aujourd'hui l'app ne peut que remplacer `currentAmount`.
 - Accepter les SMS par petits lots sur `/sms/sync` : l'app n'envoie plus que les nouveaux.
 - Le lien `https://app.orabank.ci/auth/set-password` reçu par email s'ouvre dans le navigateur, pas dans l'app, tant que le site ne publie pas `/.well-known/assetlinks.json` avec `com.joankeli.OraApp` et l'empreinte de signature. En attendant, l'email peut contenir `oraapp://set-password?token=...`.

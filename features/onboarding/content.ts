@@ -13,7 +13,7 @@ export const SLIDES = [
     text: "Mizan vous aide à remplir la tirelire.",
     background: colors.saffronMist,
   },
-  { title: "On commence ?", text: "Il vous faut votre numéro de compte.", background: colors.saffronLight },
+  { title: "On commence ?", text: "Une adresse email suffit.", background: colors.saffronLight },
 ] as const;
 
 export const LAST = SLIDES.length - 1;

@@ -49,6 +49,6 @@ export const PRIVACY = [
   },
   {
     title: "Vos droits",
-    text: "Vous pouvez demander à consulter, corriger ou supprimer vos données. Adressez-vous à votre agence.",
+    text: "Vous pouvez demander à consulter, corriger ou supprimer vos données. Adressez-vous à votre agence ou au service client.",
   },
 ];

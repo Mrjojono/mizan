@@ -28,9 +28,7 @@ import {
   AnalyticsQueryDto,
   RevenueVariationQueryDto,
 } from "@/services/analytics";
-import { useAuthStore } from "@/stores/authStore";
-
-const useCustomerId = () => useAuthStore((s) => s.bankCustomerId);
+import { useCustomerId } from "@/stores/authStore";
 
 export function useExpensesCategories(query?: AnalyticsQueryDto) {
   const customerId = useCustomerId();

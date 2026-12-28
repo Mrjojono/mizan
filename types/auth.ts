@@ -33,21 +33,23 @@ export interface MfaLoginResponseDto {
   user: User;
 }
 
-// Backend RegisterDto: accountNumber required on EVERY step, other fields determine the step
+// Backend RegisterDto: the fields present determine the step.
+// accountNumber is optional: without a bank account, the email alone identifies the person.
+export type SignUpIdentity = { accountNumber: string } | { contact: string };
+
 export interface RegisterStep1Dto {
   accountNumber: string;  // step 1: verify bank account exists
 }
 
 export interface RegisterStep2Dto {
-  accountNumber: string;  // required on every step
-  contact: string;        // email or phone matching the bank account
+  accountNumber?: string; // absent: sign-up without a bank account
+  contact: string;        // email or phone, matching the bank account when there is one
   contactType: 'email' | 'phone';
 }
 
-export interface RegisterStep3Dto {
-  accountNumber: string;  // required on every step
+export type RegisterStep3Dto = SignUpIdentity & {
   otp: string;            // 6-digit code sent via email
-}
+};
 
 // Single union — backend determines step by which fields are present
 export type RegisterDto = RegisterStep1Dto | RegisterStep2Dto | RegisterStep3Dto;
@@ -66,7 +68,7 @@ export interface VerifySetPasswordTokenDto {
 
 export interface VerifySetPasswordTokenResponseDto {
   valid: boolean;
-  accountNumber: string;
+  accountNumber?: string;
 }
 
 // Magic Link — set password
@@ -111,9 +113,7 @@ export interface ForgotPasswordResponseDto {
   message: string;
 }
 
-export interface ResendOtpDto {
-  accountNumber: string;
-}
+export type ResendOtpDto = SignUpIdentity;
 
 export interface MessageResponseDto {
   message: string;

@@ -12,7 +12,7 @@ export function EmailScreen() {
     <EmailForm
       step="Étape 2 sur 4"
       title="Quelle est votre adresse email ?"
-      subtitle="Celle que votre banque connaît. Vous l’utiliserez pour vous connecter."
+      subtitle={`${account ? "Celle que votre banque connaît. " : ""}Vous l’utiliserez pour vous connecter.`}
       action="Recevoir mon code"
       email={email}
       error={error}

@@ -51,3 +51,6 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 );
+
+/** Sous quel identifiant demander les chiffres. Sans compte bancaire, c'est celui de la personne. */
+export const useCustomerId = () => useAuthStore((s) => s.bankCustomerId ?? s.userId);

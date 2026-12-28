@@ -1,6 +1,6 @@
 /**
  * Faux serveur pour essayer l'app sans le vrai : npm run mock
- * L'adresse de connexion choisit l'exemple, voir people.mjs : afi@, koffi@, awa@, vide@, panne@, lent@, expire@…
+ * L'adresse de connexion choisit l'exemple, voir people.mjs : afi@, koffi@, awa@, libre@, vide@, panne@, lent@, expire@…
  */
 import http from "node:http";
 import { accountAnswer } from "./account.mjs";

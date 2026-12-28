@@ -29,6 +29,7 @@ Tous les mots de passe marchent, sauf `faux` et `mfa` (double vérification). Le
 | `afi@…` ou un autre | Un mois serré, il va manquer de l'argent |
 | `koffi@…` | Un mois confortable |
 | `awa@…` | Un compte à découvert |
+| `libre@…` | Une personne inscrite sans numéro de compte |
 | `vide@…` | Rien avant l'accord sur les SMS |
 | `panne@…` | Le serveur ne répond pas |
 | `lent@…` | Trois secondes d'attente partout |

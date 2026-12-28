@@ -13,7 +13,7 @@ const TITLES: Record<WeighingStep, string> = {
   reading: "Nous pesons vos six derniers mois",
   computing: "Nous pesons vos six derniers mois",
   done: "Nous pesons vos six derniers mois",
-  empty: "Aucun SMS de votre banque pour l’instant",
+  empty: "Aucune opération dans vos SMS pour l’instant",
   error: "La pesée s’est arrêtée",
 };
 

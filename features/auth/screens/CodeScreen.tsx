@@ -16,7 +16,7 @@ export function CodeScreen() {
       submitting={submitting}
       onEdit={clearError}
       onSubmit={(code) => verifyCode(account, contact, code)}
-      onResend={() => resendCode(account)}
+      onResend={() => resendCode(account, contact)}
     />
   );
 }

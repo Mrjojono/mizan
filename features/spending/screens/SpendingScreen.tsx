@@ -42,7 +42,7 @@ export function SpendingScreen() {
         <View style={styles.empty}>
           <Basket size={120} />
           <Text style={styles.text}>
-            Aucune dépense ce mois-ci. Elles apparaîtront ici dès le prochain SMS de votre banque.
+            Aucune dépense ce mois-ci. Elles apparaîtront ici dès le prochain SMS de votre banque ou de votre mobile money.
           </Text>
           <Button variant="soft" label="Choisir ce que Mizan lit" onPress={() => router.push("/sms/settings")} />
         </View>

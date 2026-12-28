@@ -20,7 +20,7 @@ export function SmsIntroScreen() {
   return (
     <FormScreen
       onBack={router.canGoBack() ? undefined : null}
-      title="Mizan a besoin de lire les SMS de votre banque"
+      title="Mizan a besoin de lire les SMS de votre banque ou de votre mobile money"
       subtitle="Android va vous demander l’accès pour « envoyer et consulter ». Mizan ne fait que consulter, jamais envoyer."
       footer={
         <>

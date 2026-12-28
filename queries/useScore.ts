@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchScore, fetchScoreExplanation, fetchScoreHistory } from "@/services/analytics";
-import { useAuthStore } from "@/stores/authStore";
+import { useCustomerId } from "@/stores/authStore";
 
 export function useScore() {
-  const customerId = useAuthStore((s) => s.bankCustomerId);
+  const customerId = useCustomerId();
 
   return useQuery({
     queryKey: ["score", customerId],
@@ -13,7 +13,7 @@ export function useScore() {
 }
 
 export function useScoreExplanation() {
-  const customerId = useAuthStore((s) => s.bankCustomerId);
+  const customerId = useCustomerId();
 
   return useQuery({
     queryKey: ["score-explanation", customerId],
@@ -23,7 +23,7 @@ export function useScoreExplanation() {
 }
 
 export function useScoreHistory() {
-  const customerId = useAuthStore((s) => s.bankCustomerId);
+  const customerId = useCustomerId();
 
   return useQuery({
     queryKey: ["score-history", customerId],
