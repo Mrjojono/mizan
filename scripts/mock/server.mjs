@@ -22,7 +22,7 @@ function analyticsAnswer(person, url) {
 }
 
 /** Sans jeton, seules la connexion et l'inscription répondent, comme sur le vrai serveur. */
-const needsToken = (url) => !/ping|\/auth\/(?!me|mfa|change-password)/.test(url);
+const needsToken = (url) => !/ping|\/auth\/(?!me|mfa|change-password|bank-account)/.test(url);
 
 function answer(person, method, url, body) {
   if (/ping/.test(url)) return [200, {}];

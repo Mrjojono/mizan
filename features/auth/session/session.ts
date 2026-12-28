@@ -25,9 +25,20 @@ export type StoredSession = { user: User | null; mfaContact: string | null; lost
 
 const SIGNED_OUT: StoredSession = { user: null, mfaContact: null };
 
-function connect(user: User, accessToken: string) {
+function identify(user: User) {
   useAuthStore.getState().setUserId(user.id);
-  if (user?.bankCustomerId) useAuthStore.getState().setBankCustomerId(user.bankCustomerId);
+  useAuthStore.getState().setBankCustomerId(user.bankCustomerId ?? null);
+}
+
+/** La même personne, avec de nouvelles informations : ses chiffres sont redemandés. */
+export async function replaceUser(user: User) {
+  await saveUser(user);
+  identify(user);
+  void queryClient.invalidateQueries();
+}
+
+function connect(user: User, accessToken: string) {
+  identify(user);
   notificationSocket.connect(accessToken);
   initSocketToStore();
 }

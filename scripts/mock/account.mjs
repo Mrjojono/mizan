@@ -1,4 +1,6 @@
 /** Sécurité et notifications du faux serveur, en mémoire. Mot de passe « faux » et code 000000 : refusés. */
+import { userOf } from "./people.mjs";
+
 const ago = (hours) => new Date(Date.now() - hours * 36e5).toISOString();
 let twoStep = { enabled: false, method: null };
 let preferences = {
@@ -36,7 +38,17 @@ const verify = (method, code) => {
   return ok;
 };
 
-function security(url, body) {
+/** Relier un compte bancaire. Numéro 0000000000 et code 000000 : refusés. */
+function bankAccount(person, url, { accountNumber, otp }) {
+  if (!person.noBank) return no("Un compte bancaire est déjà relié.");
+  if (!/verify/.test(url)) return accountNumber === "0000000000" ? no("Compte introuvable.") : [200, { sentTo: "s•••@example.com" }];
+  if (otp === "000000") return no("Code invalide ou expiré.");
+  person.noBank = false;
+  return [200, { user: userOf(person) }];
+}
+
+function security(person, url, body) {
+  if (/bank-account/.test(url)) return bankAccount(person, url, body);
   if (/change-password/.test(url)) return body.currentPassword === "faux" ? no("Current password is incorrect") : ok;
   if (/mfa\/status/.test(url)) return [200, twoStep];
   if (/mfa\/enable-email/.test(url)) return ok;
@@ -69,4 +81,4 @@ function notifications(person, method, url, body) {
 
 /** Réponse [code, corps], ou null si l'adresse n'est pas pour nous. */
 export const accountAnswer = (person, method, url, body) =>
-  /\/notifications/.test(url) ? notifications(person, method, url, body) : /\/auth\//.test(url) ? security(url, body) : null;
+  /\/notifications/.test(url) ? notifications(person, method, url, body) : /\/auth\//.test(url) ? security(person, url, body) : null;

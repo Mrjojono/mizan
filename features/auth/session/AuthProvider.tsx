@@ -3,7 +3,7 @@ import { setSessionLostHandler } from "@/services/api";
 import { getMfaToken, setMfaToken } from "@/services/storage";
 import type { LoginDto, User } from "@/types/auth";
 import * as authApi from "../api";
-import { closeSession, openSession, restoreSession, type Credentials, type StoredSession } from "./session";
+import { closeSession, openSession, replaceUser, restoreSession, type Credentials, type StoredSession } from "./session";
 
 type AuthContextValue = {
   user: User | null;
@@ -16,6 +16,8 @@ type AuthContextValue = {
   loginWithMfa: (code: string) => Promise<void>;
   /** Ouvre la session avec les jetons reçus, par exemple à la fin de l'inscription. */
   signIn: (credentials: Credentials) => Promise<void>;
+  /** Après un changement accepté par le serveur, par exemple un compte bancaire relié. */
+  updateUser: (user: User) => Promise<void>;
   logout: () => Promise<void>;
   /** Vrai quand la session a été refusée, pour l'expliquer à la connexion. */
   lost: boolean;
@@ -58,6 +60,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [signIn],
   );
 
+  const updateUser = useCallback(async (user: User) => {
+    await replaceUser(user);
+    setSession({ user, mfaContact: null });
+  }, []);
+
   const end = useCallback(async (lost: boolean) => {
     await closeSession();
     setSession({ user: null, mfaContact: null, lost });
@@ -77,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login,
     loginWithMfa,
     signIn,
+    updateUser,
     logout,
     lost: session?.lost ?? false,
   };

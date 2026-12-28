@@ -95,18 +95,33 @@ Un cauri est une récompense, jamais de l'argent : il ne remplace pas « F » et
 1. **Socle** : boutons, champs, gabarits d'écran. Fait. Lignes, sections et barre d'onglets : fait avec l'accueil.
 2. **Ouverture, onboarding, inscription, connexion**. Fait, essayé sur téléphone avec un faux serveur.
 3. **SMS** : écran d'explication, filtre, saisie à la main, réglages. Fait, essayé sur émulateur avec de faux SMS.
-4. **Accueil et dépenses**. Fait. Restent le détail d'une catégorie, la correction d'une opération et le plafond : le serveur ne donne pas encore les opérations par catégorie.
+4. **Accueil et dépenses**. Fait. Le plafond d'une catégorie (`/cap/[category]`) reste dans le téléphone et ne juge que le mois en cours. Restent la liste des opérations d'une catégorie et la correction d'une opération : le serveur ne donne pas encore les opérations par catégorie.
 5. **Équilibre et plan d'action**. Fait. Les coches du plan restent dans le téléphone, le serveur n'a pas de place pour elles.
 6. **Objectifs**. Fait : créer, modifier, supprimer, noter un versement. Restent l'historique des versements et l'ajustement automatique des rythmes, que le serveur ne permet pas.
 7. **Apprendre et défi des cauris**. Fait.
 8. **Profil, sécurité, aide, notifications, mois par mois**. Fait, essayé sur émulateur. Impossibles sans le serveur : modifier ses informations, appareils connectés, télécharger ou effacer ses données.
 9. **Thème clair partout**. Fait. Les fichiers et paquets de l'ancienne app sont supprimés.
+10. **Relier un compte bancaire depuis le profil** (`/bank`). Fait côté app, essayé sur émulateur avec le faux serveur. Le vrai serveur doit suivre (voir plus bas).
+11. **Contrôles automatiques et page de présentation**. Fait : `.github/workflows/` et `site/`.
+
+### Écrans dessinés dans Claude Design et pas encore codés
+| Écran | Ce qui bloque |
+|---|---|
+| Liste des opérations d'une catégorie, corriger une opération | Le serveur ne donne pas les opérations par catégorie |
+| Ajuster les apports | Le serveur ne permet pas de changer l'apport mensuel |
+| Appareils connectés, effacer mes données | Pas d'adresse sur le serveur |
+| Hors ligne avec les derniers chiffres | À décider : il faut les garder chiffrés |
+| Éligibilité et produits (4 écrans) | Prévus après la première version |
+
+Le dessin « Revenus » est réuni avec « Mois par mois » (`/analyse`) : barres, « D'où il vient » et mois creux.
+Remplacés par le téléphone : « Envoyer un message » ouvre la messagerie, « Défier un proche » ouvre le partage.
 
 ## Décidé
 - Le numéro de compte est facultatif à l'inscription : une adresse email suffit. Sans lui, `User.bankCustomerId` est absent et les chiffres sont demandés avec `User.id` (`useCustomerId`).
 - Le nom affiché devient « Mizan ». L'identifiant Android `com.joankeli.OraApp` et le lien `oraapp://` restent : les changer crée une autre application et touche Firebase et EAS.
 - La branche `corrections` est fusionnée dans `dev`.
 - L'éligibilité aux crédits vient après la première version.
+- La page de présentation est dans `site/`, sans outil de construction, et vise GitHub Pages. Elle ne cite aucune banque et n'annonce pas de téléchargement tant que l'app n'est pas publiée.
 - Le serveur envoie un lien par email pour créer le mot de passe : l'inscription suit le serveur.
 
 ## D'où viennent les chiffres (`features/sources`)
@@ -132,6 +147,11 @@ Un cauri est une récompense, jamais de l'argent : il ne remplace pas « F » et
   - `POST /auth/resend-otp` accepte `{ contact }`.
   - `/analytics/:id/...` accepte l'identifiant de la personne connectée quand elle n'a pas de `bankCustomerId`, et refuse celui de quelqu'un d'autre.
   - `/sms/sync` range les opérations d'une personne sans `bankCustomerId`.
+- **Relier un compte bancaire plus tard** (`/bank`, session ouverte obligatoire) :
+  - `POST /auth/bank-account` avec `{ accountNumber }` envoie un code **au contact que la banque connaît, jamais à l'email de Mizan**, et répond `{ sentTo }`, déjà masqué (`a•••@example.com`).
+  - `POST /auth/bank-account/verify` avec `{ accountNumber, otp }` relie le compte et répond `{ user }` avec son `bankCustomerId`.
+  - Refuser un compte déjà relié à quelqu'un d'autre, et limiter les essais : sans limite, on pourrait chercher des numéros valides.
+  - Rattacher au nouveau `bankCustomerId` les opérations et les objectifs déjà enregistrés sous `User.id`, sinon la personne perd ses chiffres.
 - Garder l'historique des versements d'un objectif : aujourd'hui l'app ne peut que remplacer `currentAmount`.
 - Accepter les SMS par petits lots sur `/sms/sync` : l'app n'envoie plus que les nouveaux.
 - Le lien `https://app.orabank.ci/auth/set-password` reçu par email s'ouvre dans le navigateur, pas dans l'app, tant que le site ne publie pas `/.well-known/assetlinks.json` avec `com.joankeli.OraApp` et l'empreinte de signature. En attendant, l'email peut contenir `oraapp://set-password?token=...`.
@@ -144,7 +164,7 @@ Un cauri est une récompense, jamais de l'argent : il ne remplace pas « F » et
 **Avant la mise en ligne**
 - Essayer avec le vrai serveur, sur de vrais téléphones Android et sur iPhone.
 - Les vrais noms d'expéditeurs des SMS (`config/sms-senders.ts`), le contact du service client et le texte de confidentialité, validés par la banque.
-- Être prévenu des plantages chez les gens (rien n'est branché), et lancer les contrôles à chaque envoi sur GitHub.
+- Être prévenu des plantages chez les gens (rien n'est branché).
 
 **À décider**
 - iPhone : Apple interdit de lire les SMS. Seule la saisie à la main y marche.

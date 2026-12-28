@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mizan, pesez votre argent avant qu’il ne parte</title>
+  <meta name="description" content="Mizan lit les SMS de votre banque et de votre mobile money, puis vous montre ce qui entre, ce qui sort et ce qu’il va rester.">
+  <meta name="theme-color" content="#DDF4F5">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Mizan, pesez votre argent avant qu’il ne parte">
+  <meta property="og:description" content="Ce qui entre, ce qui sort et ce qu’il va rester, à partir de vos SMS bancaires.">
+  <meta property="og:url" content="https://mrjojono.github.io/mizan/">
+  <meta property="og:image" content="https://mrjojono.github.io/mizan/images/partage.png">
+  <link rel="icon" href="images/favicon.png">
+  <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+
+<div class="block lagoon-soft">
+  <header class="wrap top">
+    <img src="images/logo.svg" alt="Mizan" width="146" height="40">
+    <nav aria-label="Dans la page">
+      <a href="#app">L’app</a>
+      <a href="#sms">Vos SMS</a>
+      <a href="#questions">Questions</a>
+    </nav>
+  </header>
+  <main class="wrap split hero">
+    <div class="text">
+      <h1>Pesez votre argent avant qu’il ne parte</h1>
+      <p>Mizan lit les SMS de votre banque et de votre mobile money. Vous voyez ce qui entre, ce qui sort et ce qu’il va rester.</p>
+      <a class="button" href="#app">Voir l’app</a>
+    </div>
+
+    <!-- La balance : site.js déplace les plateaux quand on change les montants. -->
+    <div class="weigh">
+      <div class="scale" id="scale">
+        <svg viewBox="0 0 640 400" aria-hidden="true">
+          <path class="stand" d="M320 60V384M230 388H410"/>
+          <path class="beam" d="M108 60H532"/>
+          <circle class="pivot" cx="320" cy="60" r="17"/>
+        </svg>
+        <div class="pan in">
+          <svg viewBox="0 0 192 200" aria-hidden="true"><path class="strings" d="M96 0L10 148M96 0L182 148"/><path class="dish" d="M6 148h180a90 46 0 0 1-180 0z"/></svg>
+          <img src="images/money.svg" alt="">
+        </div>
+        <div class="pan out">
+          <svg viewBox="0 0 192 200" aria-hidden="true"><path class="strings" d="M96 0L10 148M96 0L182 148"/><path class="dish" d="M6 148h180a90 46 0 0 1-180 0z"/></svg>
+          <img src="images/basket.svg" alt="">
+        </div>
+      </div>
+      <output id="result" for="money-in money-out">Il manquera 27 000 F</output>
+      <div class="amounts">
+        <div>
+          <label for="money-in"><span class="dot in"></span>Ce qui entre ce mois-ci</label>
+          <strong id="money-in-text">285 000 F</strong>
+          <input id="money-in" type="range" min="50000" max="600000" step="5000" value="285000">
+        </div>
+        <div>
+          <label for="money-out"><span class="dot out"></span>Ce qui sort</label>
+          <strong id="money-out-text">312 000 F</strong>
+          <input id="money-out" type="range" min="50000" max="600000" step="1000" value="312000">
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<section class="block saffron">
+  <div class="wrap split alert">
+    <div class="text">
+      <h2>Prévenu avant le découvert, pas après</h2>
+      <p>Mizan regarde vos prélèvements des 14 prochains jours. S’il va manquer de l’argent, vous connaissez le montant et la date, et vous voyez le calcul.</p>
+    </div>
+    <div class="phone cut">
+      <img src="images/accueil.webp" width="640" height="1422" alt="Accueil de Mizan : il reste environ 98 000 F, et une alerte annonce qu’il manquera 7 000 F le 6 janvier">
+    </div>
+  </div>
+</section>
+
+<section class="block" id="app">
+  <div class="wrap split flip space">
+    <div class="text wide">
+      <h2>Comprenez votre mois en trois écrans</h2>
+      <div class="screens">
+        <button type="button" aria-pressed="true" data-screen="depenses">
+          <span class="chip spent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l2.3-1.5L9.7 21l2.3-1.5 2.3 1.5 2.4-1.5L19 21V3l-2.3 1.5L14.3 3 12 4.5 9.7 3 7.3 4.5zM9 9h6M9 13h6"/></svg></span>
+          <span><b>Où ça part</b>Vos dépenses par catégorie, et vos charges fixes repérées toutes seules.</span>
+        </button>
+        <button type="button" aria-pressed="false" data-screen="equilibre">
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M4 7h16M4 7l-2.5 7a3 3 0 0 0 5 0zM20 7l-2.5 7a3 3 0 0 0 5 0z"/></svg></span>
+          <span><b>Si ça tient</b>Un score sur 100, expliqué en quatre parties, avec un plan pour le faire monter.</span>
+        </button>
+        <button type="button" aria-pressed="false" data-screen="objectifs">
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+          <span><b>Ce que vous gardez</b>Un projet, un montant, une date : Mizan calcule combien garder chaque mois.</span>
+        </button>
+      </div>
+    </div>
+    <div class="phone stack">
+      <img id="depenses" src="images/depenses.webp" width="640" height="1422" alt="Écran Dépenses : 390 000 F en décembre, rangés par catégorie">
+      <img id="equilibre" hidden src="images/equilibre.webp" width="640" height="1422" alt="Écran Équilibre : un score de 29 sur 100 et ce qui le compose">
+      <img id="objectifs" hidden src="images/objectifs.webp" width="640" height="1422" alt="Écran Objectifs : 430 000 F mis de côté pour deux projets">
+    </div>
+  </div>
+</section>
+
+<section class="block lagoon">
+  <div class="wrap split space">
+    <div class="text wide">
+      <h2>Répondez juste, gagnez un cauri</h2>
+      <p>Le défi tient en quatre questions et une minute, dont certaines sur vos vrais chiffres. Dix cauris finissent un collier.</p>
+      <div class="necklace" id="necklace" role="img" aria-label="Un collier de dix cauris : sept gagnés, deux à découvrir et un cauri doré">
+        <svg viewBox="0 0 560 250" aria-hidden="true"><path d="M34 34C130 290 430 290 526 34"/></svg>
+      </div>
+    </div>
+    <div class="phone">
+      <img loading="lazy" src="images/defi.webp" width="640" height="1422" alt="Une question du défi : sur dix billets dépensés, combien partent dans la nourriture ?">
+    </div>
+  </div>
+</section>
+
+<section class="block ink" id="sms">
+  <div class="wrap split flip space">
+    <div class="text wide">
+      <h2>Vos conversations ne regardent que vous</h2>
+      <dl>
+        <dt>Ce que Mizan analyse</dt>
+        <dd>Les SMS d’opérations de votre banque et de votre mobile money. Ils sont envoyés à Mizan pour faire les calculs, seulement si vous avez dit oui.</dd>
+        <dt>Ce qui reste chez vous</dt>
+        <dd>Vos conversations et vos codes de sécurité ne quittent pas votre téléphone.</dd>
+        <dt>Ce que vous décidez</dt>
+        <dd>La lecture se coupe à tout moment, pour la banque ou pour le mobile money.</dd>
+      </dl>
+      <p>Mizan lit et calcule. Il ne fait ni virement ni paiement.</p>
+    </div>
+    <div class="phone">
+      <img loading="lazy" src="images/sms.webp" width="640" height="1422" alt="L’écran qui demande l’accord avant de lire les SMS, avec un bouton Pas maintenant">
+    </div>
+  </div>
+</section>
+
+<section class="block" id="questions">
+  <div class="wrap split space questions">
+    <h2>Avant de commencer</h2>
+    <div>
+      <details open>
+        <summary>Faut-il avoir un compte bancaire ?</summary>
+        <p>Non. Une adresse email suffit pour s’inscrire. Vous pourrez relier votre compte plus tard, depuis votre profil.</p>
+      </details>
+      <details>
+        <summary>Et si je ne veux pas partager mes SMS ?</summary>
+        <p>Vous saisissez trois montants à la main : ce qui entre, vos charges fixes et le reste. Mizan fait la balance avec.</p>
+      </details>
+      <details>
+        <summary>Le solde affiché est-il exact ?</summary>
+        <p>C’est une estimation, calculée à partir de vos SMS. Votre banque a toujours le chiffre exact.</p>
+      </details>
+      <details>
+        <summary>Est-ce que ça marche sur iPhone ?</summary>
+        <p>Sur iPhone, aucune app ne peut lire les SMS. Les montants se saisissent à la main.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="block saffron">
+  <div class="wrap split space end">
+    <div class="text">
+      <h2>Bientôt sur Android</h2>
+      <p>Mizan est encore en test. Vous pouvez suivre son avancée et lire son code.</p>
+      <a class="button" href="https://github.com/Mrjojono/mizan">Suivre le projet sur GitHub</a>
+    </div>
+    <img class="box" loading="lazy" src="images/savings-box.svg" alt="Une tirelire en bois fermée par un cadenas" width="380" height="342">
+  </div>
+  <footer class="wrap">
+    <img src="images/logo.svg" alt="Mizan" width="117" height="32">
+    <span>Mizan veut dire balance. Les montants montrés ici sont des exemples.</span>
+  </footer>
+</section>
+
+</body>
+</html>

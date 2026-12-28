@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "createdAt": "2026-12-28T01:18:11.440Z",
+        "reason": "agent: existing Mizan app typeface (theme and app code), the site must match the app"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-28T01:18:11.457Z",
+        "reason": "agent: full-bleed colour blocks, inset is on the inner .wrap; checked in renders at 320, 390, 820 and 1440 px"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-28T01:18:11.473Z",
+        "reason": "agent: inactive captures of the three-screen switcher, shown on click; tested"
+      }
+    ]
+  }
+}

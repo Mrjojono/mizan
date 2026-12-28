@@ -115,6 +115,11 @@ export interface ForgotPasswordResponseDto {
 
 export type ResendOtpDto = SignUpIdentity;
 
+/** The code goes to the contact the bank knows, never to the Mizan email. `sentTo` is already masked. */
+export interface LinkBankAccountResponseDto {
+  sentTo: string;
+}
+
 export interface MessageResponseDto {
   message: string;
 }

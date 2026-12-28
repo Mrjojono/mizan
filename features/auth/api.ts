@@ -18,6 +18,7 @@ import {
   ForgotPasswordStep3Dto,
   ForgotPasswordResponseDto,
   ResendOtpDto,
+  LinkBankAccountResponseDto,
   MessageResponseDto,
   EnableMfaResponseDto,
   MfaStatusResponseDto,
@@ -116,6 +117,16 @@ export async function resendOtp(
   data: ResendOtpDto,
 ): Promise<MessageResponseDto> {
   return publicRequest("post", "/auth/resend-otp", data);
+}
+
+export async function linkBankAccount(accountNumber: string): Promise<LinkBankAccountResponseDto> {
+  const res = await api.post<LinkBankAccountResponseDto>("/auth/bank-account", { accountNumber });
+  return res.data;
+}
+
+export async function verifyBankAccount(accountNumber: string, otp: string): Promise<{ user: User }> {
+  const res = await api.post<{ user: User }>("/auth/bank-account/verify", { accountNumber, otp });
+  return res.data;
 }
 
 export async function enableMfa(): Promise<EnableMfaResponseDto> {

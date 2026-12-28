@@ -5,16 +5,20 @@ import { RoundIcon } from "@/components/ui/RoundIcon";
 import { formatFcfa } from "@/lib/money";
 import { PressableRow } from "@/motion";
 import type { CategoryDto } from "@/types/analytics";
+import { capState } from "../caps";
 import { styles } from "./CategoryRow.styles";
 
 export const percentText = (value: number) => `${value.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}\u00A0%`;
 
-/** Une catégorie : son montant et sa part des dépenses. */
-export function CategoryRow({ category, index, onPress }: { category: CategoryDto; index: number; onPress: () => void }) {
+type Props = { category: CategoryDto; /** Plafond du mois, s'il y en a un. */ cap?: number; index: number; onPress: () => void };
+
+/** Une catégorie : son montant, sa part des dépenses et ce qui reste avant le plafond. */
+export function CategoryRow({ category, cap, index, onPress }: Props) {
   const { label, Icon } = categoryOf(category.category);
+  const limit = cap === undefined ? null : capState(category.amount, cap);
   return (
     <PressableRow
-      accessibilityLabel={`${label}, ${formatFcfa(category.amount)}, ${percentText(category.percent)}`}
+      accessibilityLabel={`${label}, ${formatFcfa(category.amount)}, ${percentText(category.percent)}${limit ? `, ${limit.text}` : ""}`}
       onPress={onPress}
       style={styles.row}
     >
@@ -28,6 +32,7 @@ export function CategoryRow({ category, index, onPress }: { category: CategoryDt
           <Bar value={category.percent / 100} index={index} />
           <Text style={styles.percent}>{percentText(category.percent)}</Text>
         </View>
+        {limit ? <Text style={[styles.limit, limit.alert && styles.alert]}>{limit.text}</Text> : null}
       </View>
     </PressableRow>
   );

@@ -1,0 +1,44 @@
+# Contrôles à chaque envoi : types, règles de code, code copié et tests (npm run check).
+name: Contrôles
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+# Le jeton ne peut que lire le code.
+permissions:
+  contents: read
+
+# Un nouvel envoi remplace le contrôle encore en cours sur la même branche.
+concurrency:
+  group: controles-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      # Chaque contrôle tourne même si un autre échoue : on voit tout d'un coup.
+      - name: Types
+        run: npm run types
+      - name: Règles de code
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Code copié
+        if: ${{ !cancelled() }}
+        run: npm run duplicates
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: npm test

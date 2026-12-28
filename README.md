@@ -29,7 +29,7 @@ Tous les mots de passe marchent, sauf `faux` et `mfa` (double vérification). Le
 | `afi@…` ou un autre | Un mois serré, il va manquer de l'argent |
 | `koffi@…` | Un mois confortable |
 | `awa@…` | Un compte à découvert |
-| `libre@…` | Une personne inscrite sans numéro de compte |
+| `libre@…` | Une personne inscrite sans numéro de compte, qui peut le relier depuis son profil |
 | `vide@…` | Rien avant l'accord sur les SMS |
 | `panne@…` | Le serveur ne répond pas |
 | `lent@…` | Trois secondes d'attente partout |
@@ -39,7 +39,17 @@ Une opération arrive en direct 20 secondes après la connexion.
 
 ## Contrôler
 
-`npm run check` : types, règles de code, code copié et tests.
+`npm run check` : types, règles de code, code copié et tests. GitHub lance les mêmes à chaque envoi sur `dev` et `main` (`.github/workflows/check.yml`).
+
+## Page de présentation
+
+Elle est dans `site/` : une page, une feuille de style, un script. Pour la voir :
+
+```bash
+npx serve site
+```
+
+Un envoi sur `dev` qui touche `site/` la met en ligne avec GitHub Pages (`.github/workflows/site.yml`). Adresse : https://mrjojono.github.io/mizan/
 
 ## Se repérer
 

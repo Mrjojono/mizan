@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { Bell, CircleHelp, Info, Lock, MessageSquareText, UserRound, type LucideIcon } from "lucide-react-native";
+import { Bell, CircleHelp, Info, Landmark, Lock, MessageSquareText, UserRound, type LucideIcon } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { FormScreen } from "@/components/ui/FormScreen";
 import { ListRow } from "@/components/ui/ListRow";
@@ -14,6 +14,8 @@ import { useMfaStatus } from "@/queries/useMfa";
 import { styles } from "./ProfileScreen.styles";
 
 type Row = { Icon: LucideIcon; title: string; text: string; to: Href; attention?: boolean };
+
+const LINK_BANK: Row = { Icon: Landmark, title: "Compte bancaire", text: "Relier mon compte", to: "/bank" };
 
 const smsText = (bank: boolean, mobileMoney: boolean) => {
   if (bank && mobileMoney) return "Banque et mobile money";
@@ -35,6 +37,7 @@ export function ProfileScreen() {
       title: "Mes données",
       rows: [
         { Icon: MessageSquareText, title: "Lecture des SMS", text: smsText(sms.bank.on, sms.mobileMoney.on), to: "/sms/settings" },
+        ...(user?.bankCustomerId ? [] : [LINK_BANK]),
         { Icon: UserRound, title: "Mes informations", text: user?.email ?? "Nom, email, téléphone", to: "/informations" },
       ],
     },
