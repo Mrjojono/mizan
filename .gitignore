@@ -44,3 +44,6 @@ app-example
 
 # état local des agents
 .concord/
+
+# faux serveur, en local seulement
+/scripts/mock/

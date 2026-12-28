@@ -177,6 +177,5 @@ Remplacés par le téléphone : « Envoyer un message » ouvre la messagerie, «
 - Les tests couvrent les calculs, pas les écrans.
 
 ## Pour essayer
-- `npm run mock` : le début de l'email choisit la personne (`scripts/mock/people.mjs`).
 - `oraapp:///replay` : déconnecte et rejoue tout depuis l'ouverture (développement seulement).
 - `oraapp:///lab` : dessins et mouvements.

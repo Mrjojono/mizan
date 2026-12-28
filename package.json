@@ -11,7 +11,6 @@
     "lint": "expo lint",
     "types": "tsc --noEmit",
     "duplicates": "jscpd",
-    "mock": "node scripts/mock/server.mjs",
     "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \"features/**/*.test.ts\"",
     "check": "npm run types && npm run lint && npm run duplicates && npm test"
   },
