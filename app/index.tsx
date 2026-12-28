@@ -1,6 +1,1 @@
-import React from "react";
-import OnboardingScreen from "@/components/OnboardingScreen";
-
-export default function Index() {
-  return <OnboardingScreen />;
-}
+export { WelcomeScreen as default } from "@/features/onboarding/screens/WelcomeScreen";

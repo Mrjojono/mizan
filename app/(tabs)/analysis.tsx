@@ -1,12 +1,1 @@
-import { View, Text } from "react-native";
-import React from "react";
-
-const analysis = () => {
-  return (
-    <View>
-      <Text>analysis</Text>
-    </View>
-  );
-};
-
-export default analysis;
+export { SpendingScreen as default } from "@/features/spending/screens/SpendingScreen";

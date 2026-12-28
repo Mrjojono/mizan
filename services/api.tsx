@@ -1,5 +1,6 @@
 import axios, {
   create,
+  isAxiosError,
   isCancel,
   AxiosRequestConfig,
   AxiosResponse,
@@ -34,6 +35,18 @@ api.interceptors.request.use(
 
 // Intercepteur réponse : refresh automatique sur 401
 let isRefreshing = false;
+// Once the session is determined dead (no refresh token / refresh failed),
+// stop retrying — prevents an infinite logout loop from background tasks.
+let sessionInvalidated = false;
+/** À appeler à chaque connexion : sans ça, une session expirée une fois ne se rafraîchit plus jamais. */
+export function markSessionValid() {
+  sessionInvalidated = false;
+}
+let onSessionLost = () => {};
+/** Prévenu quand le serveur refuse la session : l'app doit revenir à la connexion. */
+export function setSessionLostHandler(handler: () => void) {
+  onSessionLost = handler;
+}
 let failedQueue: Array<{
   resolve: (token: string) => void;
   reject: (err: any) => void;
@@ -56,6 +69,11 @@ api.interceptors.response.use(
     const originalRequest: any = error.config;
 
     if (error.response?.status === 401 && !originalRequest._skipAuth) {
+      // Session already dead — reject immediately without another refresh attempt.
+      if (sessionInvalidated) {
+        return Promise.reject(error);
+      }
+
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({
@@ -81,18 +99,23 @@ api.interceptors.response.use(
           throw new Error("No refresh token");
         }
 
-        const res = await api.post("/auth/refresh", { refreshToken });
+        const res = await api.post("/auth/refresh", { refreshToken }, { _skipAuth: true } as any);
         const { accessToken, refreshToken: newRefreshToken } = res.data;
 
         await setTokens(accessToken, newRefreshToken ?? refreshToken);
+        sessionInvalidated = false;
         processQueue(null, accessToken);
 
         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        const { clearAuth } = await import("@/services/storage");
-        await clearAuth();
+        // Pas de réponse du serveur : une coupure de réseau ne déconnecte personne.
+        const offline = isAxiosError(refreshError) && !refreshError.response;
+        if (!offline) {
+          sessionInvalidated = true;
+          onSessionLost();
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

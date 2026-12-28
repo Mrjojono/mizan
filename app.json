@@ -1,37 +1,58 @@
 {
   "expo": {
-    "name": "OraApp",
+    "name": "Mizan",
     "slug": "OraApp",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/brand/app/icon.png",
     "scheme": "oraapp",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFFFFF",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "backgroundColor": "#FFFFFF"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#1A1446",
+        "foregroundImage": "./assets/brand/app/android-foreground.png",
+        "backgroundImage": "./assets/brand/app/android-background.png",
+        "monochromeImage": "./assets/brand/app/android-monochrome.png"
       },
+      "backgroundColor": "#FFFFFF",
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.joankeli.OraApp",
       "permissions": [
         "READ_SMS",
-        "RECEIVE_SMS"
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": ["android.permission.RECEIVE_SMS"],
+      "allowBackup": false,
+      "googleServicesFile": "./google-services.json",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "categories": ["BROWSABLE", "DEFAULT"],
+          "data": { "scheme": "oraapp", "host": "set-password" }
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "categories": ["BROWSABLE", "DEFAULT"],
+          "data": { "scheme": "https", "host": "app.orabank.ci", "pathPrefix": "/auth/set-password" }
+        }
       ]
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/brand/app/favicon.png"
     },
     "experiments": {
-      "typedRoutes": true,
+      "typedRoutes": false,
       "reactCompiler": true
     },
     "extra": {
@@ -40,6 +61,29 @@
         "projectId": "a2a376a8-ac4d-43d8-bbf8-ad23c2a1cfe9"
       }
     },
-    "plugins": []
+    "androidStatusBar": {
+      "barStyle": "dark-content",
+      "backgroundColor": "#FFFFFF"
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFB81C",
+          "image": "./assets/brand/app/splash-empty.png",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/brand/app/notification.png",
+          "color": "#1A1446",
+          "defaultChannel": "default",
+          "sounds": []
+        }
+      ],
+      "expo-secure-store"
+    ]
   }
 }

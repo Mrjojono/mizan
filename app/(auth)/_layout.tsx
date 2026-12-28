@@ -1,24 +1,18 @@
 import { Stack } from "expo-router";
+import { screenTransition } from "@/motion";
+import { colors } from "@/theme";
 
 export default function AuthLayout() {
   return (
     <Stack
       screenOptions={{
-        headerShown: true,
-        headerTitle: "",
-        headerShadowVisible: false,
-        headerStyle: { backgroundColor: "#F6FBEF" },
-        headerTintColor: "#181D16",
-        animation: "slide_from_right",
-        animationDuration: 300,
-        gestureEnabled: true,
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.white },
+        ...screenTransition.detail,
       }}
     >
-      <Stack.Screen name="orchestration" options={{ headerShown: false }} />
-      <Stack.Screen name="email" options={{ headerShown: false }} />
-      <Stack.Screen name="password" />
-      <Stack.Screen name="otp" />
-      <Stack.Screen name="accountNumber" />
+      <Stack.Screen name="link-sent" options={screenTransition.moment} />
+      <Stack.Screen name="ready" options={{ ...screenTransition.moment, gestureEnabled: false }} />
     </Stack>
   );
 }

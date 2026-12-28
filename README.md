@@ -1,50 +1,48 @@
-# Welcome to your Expo app 👋
+# Mizan
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Mizan, « la balance », montre ce qui entre et ce qui sort de votre argent, et ce qui vous attend. L'app lit les SMS de la banque et du mobile money, avec votre accord. Elle s'appelait OraApp.
 
-## Get started
+Expo 54, React Native, TypeScript, React Query, Zustand, Reanimated.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Lancer
 
 ```bash
-npm run reset-project
+npm install --legacy-peer-deps
+npx expo run:android --device   # première fois, ou après un changement natif
+npx expo start --dev-client     # ensuite
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+L'adresse du serveur vient de `EXPO_PUBLIC_API_URL`, dans un fichier `.env` jamais publié.
 
-## Learn more
+Sans serveur, un faux répond avec des chiffres d'exemple et jette les SMS sans les lire :
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm run mock
+adb reverse tcp:4545 tcp:4545
+EXPO_PUBLIC_API_URL=http://127.0.0.1:4545 npx expo start --dev-client
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Tous les mots de passe marchent, sauf `faux` et `mfa` (double vérification). Le début de l'email choisit la personne :
 
-## Join the community
+| Email | Ce qu'on voit |
+|---|---|
+| `afi@…` ou un autre | Un mois serré, il va manquer de l'argent |
+| `koffi@…` | Un mois confortable |
+| `awa@…` | Un compte à découvert |
+| `libre@…` | Une personne inscrite sans numéro de compte |
+| `vide@…` | Rien avant l'accord sur les SMS |
+| `panne@…` | Le serveur ne répond pas |
+| `lent@…` | Trois secondes d'attente partout |
+| `expire@…` | Session refusée après 20 secondes |
 
-Join our community of developers creating universal apps.
+Une opération arrive en direct 20 secondes après la connexion.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Contrôler
+
+`npm run check` : types, règles de code, code copié et tests.
+
+## Se repérer
+
+- `docs/mizan.md` : organisation du code, animations, règles et décisions.
+- `config/sms-senders.ts` : les expéditeurs de SMS que l'app a le droit de lire.
+- `config/support.ts` : téléphone et email du service client.
